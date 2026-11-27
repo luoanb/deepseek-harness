@@ -1,0 +1,423 @@
+{
+  "schemaVersion": "1.0",
+  "mechanismVersion": "0.3.0",
+  "source": {
+    "type": "local"
+  },
+  "installedAt": "2026-11-27T08:13:28.943Z",
+  "discovery": {
+    "rootFile": "AGENTS.md",
+    "mode": "appended",
+    "blockHash": "1c9264e1e2261cd7a8fc5a18b00235d79328a1feaeb0a99240df03d4563eac4b"
+  },
+  "managedFiles": [
+    {
+      "path": ".new-paradigm/README.md",
+      "source": ".new-paradigm/README.md",
+      "category": "managed",
+      "installedHash": "57ab98152136364aeef303e996aa50878ddab3a2655c579d4a6c6ef254fe79b1"
+    },
+    {
+      "path": ".new-paradigm/init.js",
+      "source": ".new-paradigm/init.js",
+      "category": "managed",
+      "installedHash": "04d909ca443335c0bbc64cd761e11d339c64b1d476bfdbbeea4d911c71138e03"
+    },
+    {
+      "path": ".new-paradigm/AGENTS.md",
+      "source": ".new-paradigm/AGENTS.md",
+      "category": "managed",
+      "installedHash": "4e707c53acaaccfc643518dd0e13ae816abbb832807055eff2f46c050f2b43bd"
+    },
+    {
+      "path": ".new-paradigm/governance/inputs/GIN-20261120-001-竞品分析格式优化.md",
+      "source": ".new-paradigm/governance/inputs/GIN-20261120-001-竞品分析格式优化.md",
+      "category": "managed",
+      "installedHash": "b21d63513353642193fe3f3912a2a7da83901300767482b4211b5b8bb25ee725"
+    },
+    {
+      "path": ".new-paradigm/governance/inputs/GIN-20261120-002-统一原始输入留存.md",
+      "source": ".new-paradigm/governance/inputs/GIN-20261120-002-统一原始输入留存.md",
+      "category": "managed",
+      "installedHash": "d949294607b4718e26d8774e045173a25f0a3dcd1af743a1b418d6e4698edb07"
+    },
+    {
+      "path": ".new-paradigm/governance/inputs/GIN-20261120-003-规范输入纳入发版.md",
+      "source": ".new-paradigm/governance/inputs/GIN-20261120-003-规范输入纳入发版.md",
+      "category": "managed",
+      "installedHash": "4f4ceee6c4d9dc020fb212ddbfdf8bdcbd2657ff1fe15f5df0d4120a8b0aed56"
+    },
+    {
+      "path": ".new-paradigm/governance/inputs/GIN-20261120-004-发版强制覆盖.md",
+      "source": ".new-paradigm/governance/inputs/GIN-20261120-004-发版强制覆盖.md",
+      "category": "managed",
+      "installedHash": "11fe91f11a4523702223fbd8a0ab85c904781f9819129976a376be8c362a5703"
+    },
+    {
+      "path": ".new-paradigm/governance/inputs/GIN-20261123-001-统一产品交付Skill.md",
+      "source": ".new-paradigm/governance/inputs/GIN-20261123-001-统一产品交付Skill.md",
+      "category": "managed",
+      "installedHash": "e65f5da5bc05fe99dae11594b4b0ee519bf7feab880fecb2a20ae301f78f3d42"
+    },
+    {
+      "path": ".new-paradigm/governance/inputs/GIN-20261123-002-废弃文档迁入废弃区.md",
+      "source": ".new-paradigm/governance/inputs/GIN-20261123-002-废弃文档迁入废弃区.md",
+      "category": "managed",
+      "installedHash": "b6ccf5a0577187aa7dbafc5e44c7f32bca2c74db9356fbfbac5bf19e82e67eda"
+    },
+    {
+      "path": ".new-paradigm/governance/inputs/GIN-20261123-003-升级输出先文件后结果.md",
+      "source": ".new-paradigm/governance/inputs/GIN-20261123-003-升级输出先文件后结果.md",
+      "category": "managed",
+      "installedHash": "09c938f88d88211db980b25fb7d059b56839b5b9004a1960eef83f519679e861"
+    },
+    {
+      "path": ".new-paradigm/governance/inputs/GIN-20261123-004-文件契约定位与作用.md",
+      "source": ".new-paradigm/governance/inputs/GIN-20261123-004-文件契约定位与作用.md",
+      "category": "managed",
+      "installedHash": "dfe9b02d15649bfc3d9a5563651c7a272797d7cd6c0130d634fcbdac31e578e2"
+    },
+    {
+      "path": ".new-paradigm/governance/inputs/GIN-20261127-001-绘图能力Skill.md",
+      "source": ".new-paradigm/governance/inputs/GIN-20261127-001-绘图能力Skill.md",
+      "category": "managed",
+      "installedHash": "8b2596646d1453368fd54e290614fca7009cab9b471aa477dc67dc9b4663b238"
+    },
+    {
+      "path": ".new-paradigm/governance/principles/编程新范式.md",
+      "source": ".new-paradigm/governance/principles/编程新范式.md",
+      "category": "managed",
+      "installedHash": "a6aa983cf9975cf7d816ab1d3e74802c999841ee28191c2b6036fd903f049099"
+    },
+    {
+      "path": ".new-paradigm/governance/principles/落地策略.md",
+      "source": ".new-paradigm/governance/principles/落地策略.md",
+      "category": "managed",
+      "installedHash": "facfcdbe73ce454be5437abffcdc2ce2ec4a406bc059c718e63aceb34b999878"
+    },
+    {
+      "path": ".new-paradigm/governance/principles/术语表.md",
+      "source": ".new-paradigm/governance/principles/术语表.md",
+      "category": "managed",
+      "installedHash": "3d763b4b96c3cd9ad9b5eee05f30d0a913d8523d37472554fc735130532d9bda"
+    },
+    {
+      "path": ".new-paradigm/governance/rules/产品迭代规则.md",
+      "source": ".new-paradigm/governance/rules/产品迭代规则.md",
+      "category": "managed",
+      "installedHash": "ac7c15ddcfbbc43cbc59a4ccaf189a55dc0773183af5a9eef3c17e1f5e59eafb"
+    },
+    {
+      "path": ".new-paradigm/governance/rules/产品设计规则.md",
+      "source": ".new-paradigm/governance/rules/产品设计规则.md",
+      "category": "managed",
+      "installedHash": "db83ffbfcc3873ca56d0f7caa95af40edba9eec974b3ee5bd3eb2606bd522d4b"
+    },
+    {
+      "path": ".new-paradigm/governance/rules/代码交付规则.md",
+      "source": ".new-paradigm/governance/rules/代码交付规则.md",
+      "category": "managed",
+      "installedHash": "87a2e8dc09d4946680d9987b08806f70eb4e523902a72e3f4bb0e5a1a1cd04ea"
+    },
+    {
+      "path": ".new-paradigm/governance/rules/代码契约规则.md",
+      "source": ".new-paradigm/governance/rules/代码契约规则.md",
+      "category": "managed",
+      "installedHash": "c3289c6d29eb8261e884c393e0dacf9e1319dbf51a2fc1adbe782b51d5b370bb"
+    },
+    {
+      "path": ".new-paradigm/governance/rules/目录结构规范.md",
+      "source": ".new-paradigm/governance/rules/目录结构规范.md",
+      "category": "managed",
+      "installedHash": "6c0caa92b9ca1ecff4b4a9077f88be923befb72c10503e630ab45d6f20d8a5f2"
+    },
+    {
+      "path": ".new-paradigm/governance/rules/文档治理规则.md",
+      "source": ".new-paradigm/governance/rules/文档治理规则.md",
+      "category": "managed",
+      "installedHash": "865133fd54a8e43871b236e4ff8f023fa31ef16ea2b2a1e8eee58394c25f8847"
+    },
+    {
+      "path": ".new-paradigm/governance/rules/指标治理规则.md",
+      "source": ".new-paradigm/governance/rules/指标治理规则.md",
+      "category": "managed",
+      "installedHash": "12db05f9887767cc5c4e31f4ead93171bf84f3da3efdfb02460fb3b5d33af93d"
+    },
+    {
+      "path": ".new-paradigm/governance/rules/治理规则编写规则.md",
+      "source": ".new-paradigm/governance/rules/治理规则编写规则.md",
+      "category": "managed",
+      "installedHash": "69486698f25495155fa6195dfb34c7e872d01b677e1c0288d8a97638513b173a"
+    },
+    {
+      "path": ".new-paradigm/governance/skills/competitive-analysis/references/侧面网格格式.md",
+      "source": ".new-paradigm/governance/skills/competitive-analysis/references/侧面网格格式.md",
+      "category": "managed",
+      "installedHash": "c278c1e57f8ad5a2f0a7aa816536174f60052d4afdf2be527e281d834ee24d50"
+    },
+    {
+      "path": ".new-paradigm/governance/skills/competitive-analysis/references/分析文档格式.md",
+      "source": ".new-paradigm/governance/skills/competitive-analysis/references/分析文档格式.md",
+      "category": "managed",
+      "installedHash": "3740affa2285386b947f23252d057a03fd3b2879f196944776f7da5e86cc70b3"
+    },
+    {
+      "path": ".new-paradigm/governance/skills/competitive-analysis/SKILL.md",
+      "source": ".new-paradigm/governance/skills/competitive-analysis/SKILL.md",
+      "category": "managed",
+      "installedHash": "001dd816b420055dd64062a6777924aeda1595431014a9cfd611a55021ad1481"
+    },
+    {
+      "path": ".new-paradigm/governance/skills/diagram/references/图规格.md",
+      "source": ".new-paradigm/governance/skills/diagram/references/图规格.md",
+      "category": "managed",
+      "installedHash": "465f23aca6e585439c45fc58cca89468759ceb758c35b9bc39f91ffc13e0a865"
+    },
+    {
+      "path": ".new-paradigm/governance/skills/diagram/references/图形规范.md",
+      "source": ".new-paradigm/governance/skills/diagram/references/图形规范.md",
+      "category": "managed",
+      "installedHash": "0550964246a1acdb67058e648bd8f728eb7b2dad68a8f314e8c48583269a3335"
+    },
+    {
+      "path": ".new-paradigm/governance/skills/diagram/SKILL.md",
+      "source": ".new-paradigm/governance/skills/diagram/SKILL.md",
+      "category": "managed",
+      "installedHash": "2064c0dcc2e3672a0452735780d9d45b41d0deef049c1494148af7c9ec09d741"
+    },
+    {
+      "path": ".new-paradigm/governance/skills/product-development/references/产品迭代格式.md",
+      "source": ".new-paradigm/governance/skills/product-development/references/产品迭代格式.md",
+      "category": "managed",
+      "installedHash": "4ddccb1007e998cd09ca212833dea0b61581d6ea029af4e7ebfc08e4410c6d5b"
+    },
+    {
+      "path": ".new-paradigm/governance/skills/product-development/references/产品设计格式.md",
+      "source": ".new-paradigm/governance/skills/product-development/references/产品设计格式.md",
+      "category": "managed",
+      "installedHash": "e40186f791af7b84a3c7ba86890113120ce983e46be9ef39a09702e7898c4b33"
+    },
+    {
+      "path": ".new-paradigm/governance/skills/product-development/references/体验设计格式.md",
+      "source": ".new-paradigm/governance/skills/product-development/references/体验设计格式.md",
+      "category": "managed",
+      "installedHash": "3474e718b1e3bf6dd438674b36d86fdd857f9024734485bb887155aaf71e7135"
+    },
+    {
+      "path": ".new-paradigm/governance/skills/product-development/references/文件代码契约格式.md",
+      "source": ".new-paradigm/governance/skills/product-development/references/文件代码契约格式.md",
+      "category": "managed",
+      "installedHash": "e1fdb0834fb3f4b69a2784eaed5b5a881a44d9869101e4bf5a929e71f3b827c3"
+    },
+    {
+      "path": ".new-paradigm/governance/skills/product-development/SKILL.md",
+      "source": ".new-paradigm/governance/skills/product-development/SKILL.md",
+      "category": "managed",
+      "installedHash": "126ace63b0f21c4634827626e2d077bee7a3f26e7a1980a3a04909c6e63594f2"
+    },
+    {
+      "path": ".new-paradigm/governance/templates/产品迭代模板.md",
+      "source": ".new-paradigm/governance/templates/产品迭代模板.md",
+      "category": "managed",
+      "installedHash": "af9f27f963c21ceefef128d51a85e0732c4275aa660e6a70df41e602ff4287eb"
+    },
+    {
+      "path": ".new-paradigm/governance/templates/产品设计模板.md",
+      "source": ".new-paradigm/governance/templates/产品设计模板.md",
+      "category": "managed",
+      "installedHash": "3c8ebf4d1f7c4a1d5166363e9f6fe0f8fb28400dd566959f3b7937a4566e89d1"
+    },
+    {
+      "path": ".new-paradigm/governance/templates/代码契约模板.md",
+      "source": ".new-paradigm/governance/templates/代码契约模板.md",
+      "category": "managed",
+      "installedHash": "3a6795655a9454fec368f36b126361a9e836a9171add24459f053ab1570cbd8c"
+    },
+    {
+      "path": ".new-paradigm/governance/templates/契约总览模板.md",
+      "source": ".new-paradigm/governance/templates/契约总览模板.md",
+      "category": "managed",
+      "installedHash": "6e6ac0f463725329fdbaac4f91b31e41b11756cc4802d1dce209eeb407e9c491"
+    },
+    {
+      "path": ".new-paradigm/governance/templates/原始输入模板.md",
+      "source": ".new-paradigm/governance/templates/原始输入模板.md",
+      "category": "managed",
+      "installedHash": "7e778ff4ff6f6427387254b2b2055d978f762bc456ad89a62d03181d67faa894"
+    },
+    {
+      "path": ".new-paradigm/governance/metrics/definitions/metric-definition.schema.json",
+      "source": ".new-paradigm/governance/metrics/definitions/metric-definition.schema.json",
+      "category": "managed",
+      "installedHash": "85896b76fcfa84f595928775de7ad58c41d87991db9034ceff18a213e4478082"
+    },
+    {
+      "path": ".new-paradigm/governance/metrics/definitions/overrides.schema.json",
+      "source": ".new-paradigm/governance/metrics/definitions/overrides.schema.json",
+      "category": "managed",
+      "installedHash": "bc9cb0f2e98ba479e5bef86fc1d2d8ca0c6ea3e83009f42a3e009bc1a98fc160"
+    },
+    {
+      "path": ".new-paradigm/governance/metrics/definitions/QLT-001-static-analysis-errors.json",
+      "source": ".new-paradigm/governance/metrics/definitions/QLT-001-static-analysis-errors.json",
+      "category": "managed",
+      "installedHash": "ea8a27aa1eacf6854edd333933b2bf645510a27e03e53baeb0b3fe7db7ee879e"
+    },
+    {
+      "path": ".new-paradigm/governance/metrics/definitions/QLT-002-type-errors.json",
+      "source": ".new-paradigm/governance/metrics/definitions/QLT-002-type-errors.json",
+      "category": "managed",
+      "installedHash": "e35a4161eb9102e7c0d66ad9e7ba97bce007e6861c2e3d731dbdc8d5b8a6cfc6"
+    },
+    {
+      "path": ".new-paradigm/governance/metrics/definitions/QLT-003-test-pass-rate.json",
+      "source": ".new-paradigm/governance/metrics/definitions/QLT-003-test-pass-rate.json",
+      "category": "managed",
+      "installedHash": "fb03da4b477c9d24de891e8022b9a0677da6a66f8ae07b877b6819357036120c"
+    },
+    {
+      "path": ".new-paradigm/governance/metrics/definitions/QLT-004-line-coverage.json",
+      "source": ".new-paradigm/governance/metrics/definitions/QLT-004-line-coverage.json",
+      "category": "managed",
+      "installedHash": "ba2be598e085e234f7d6697aec6fd2ab7cf65689b7c25bb14e8b070af1c935af"
+    },
+    {
+      "path": ".new-paradigm/governance/metrics/definitions/QLT-005-branch-coverage.json",
+      "source": ".new-paradigm/governance/metrics/definitions/QLT-005-branch-coverage.json",
+      "category": "managed",
+      "installedHash": "ebc5a379d32b27969b93a731e27da695df939e4b4bc1ad1b4781745c84718b37"
+    },
+    {
+      "path": ".new-paradigm/governance/metrics/definitions/QLT-006-function-coverage.json",
+      "source": ".new-paradigm/governance/metrics/definitions/QLT-006-function-coverage.json",
+      "category": "managed",
+      "installedHash": "b9041b83eeddda3525d59c6d03248fafceb32b93c7bff458595a1550299ae4ef"
+    },
+    {
+      "path": ".new-paradigm/governance/metrics/definitions/QLT-007-complexity-violations.json",
+      "source": ".new-paradigm/governance/metrics/definitions/QLT-007-complexity-violations.json",
+      "category": "managed",
+      "installedHash": "aa0c6d99c22f6cdde5c9ae402a02ebb357f23cf10ca00058b55390e83ad6c80b"
+    },
+    {
+      "path": ".new-paradigm/governance/metrics/definitions/QLT-008-duplication-rate.json",
+      "source": ".new-paradigm/governance/metrics/definitions/QLT-008-duplication-rate.json",
+      "category": "managed",
+      "installedHash": "278d5360a89cec0d91e625ecc3c0c4b7e84e3cc832aa930129eb5f5725a77f7f"
+    },
+    {
+      "path": ".new-paradigm/governance/metrics/definitions/QLT-009-dependency-cycles.json",
+      "source": ".new-paradigm/governance/metrics/definitions/QLT-009-dependency-cycles.json",
+      "category": "managed",
+      "installedHash": "af09789fa84f545cedd88ecbbb4366ecf383ad663422927bbec185197881d1dc"
+    },
+    {
+      "path": ".new-paradigm/governance/metrics/definitions/QLT-010-high-severity-vulnerabilities.json",
+      "source": ".new-paradigm/governance/metrics/definitions/QLT-010-high-severity-vulnerabilities.json",
+      "category": "managed",
+      "installedHash": "2c20e158642405dcbacc5e7db6286ee85387d79e6bfd4f9c2b542b9f34ae9cc3"
+    },
+    {
+      "path": ".new-paradigm/governance/metrics/definitions/QLT-011-accessibility-violations.json",
+      "source": ".new-paradigm/governance/metrics/definitions/QLT-011-accessibility-violations.json",
+      "category": "managed",
+      "installedHash": "a34a61ae9f795218084f349521da31f4263ca5cbea073078a86151eea60edfe0"
+    },
+    {
+      "path": ".new-paradigm/governance/metrics/tools/javascript/package.json",
+      "source": ".new-paradigm/governance/metrics/tools/javascript/package.json",
+      "category": "managed",
+      "installedHash": "440363cf7597bc78b976400c3aca3f5448798f89a63401f9a7134ef67938a3e9"
+    },
+    {
+      "path": ".new-paradigm/governance/metrics/tools/javascript/pnpm-workspace.yaml",
+      "source": ".new-paradigm/governance/metrics/tools/javascript/pnpm-workspace.yaml",
+      "category": "managed",
+      "installedHash": "760408293eda0b1217411349f810c42b7e059b3fd57539e4942d6dcc2a6b6626"
+    },
+    {
+      "path": ".new-paradigm/governance/metrics/tools/javascript/pnpm-lock.yaml",
+      "source": ".new-paradigm/governance/metrics/tools/javascript/pnpm-lock.yaml",
+      "category": "managed",
+      "installedHash": "ee882d3450507fe0e61fa9cb4a1190f6229eb6bf09c2830d25c5a2e2ce5aa2a2"
+    },
+    {
+      "path": ".new-paradigm/governance/metrics/tools/javascript/metric-mapping.json",
+      "source": ".new-paradigm/governance/metrics/tools/javascript/metric-mapping.json",
+      "category": "managed",
+      "installedHash": "9ff78a21dd71fe4aab12a0dcedc783e36f6c986a9b443695175d421bab4038c6"
+    },
+    {
+      "path": ".new-paradigm/governance/metrics/tools/javascript/src/adapter.js",
+      "source": ".new-paradigm/governance/metrics/tools/javascript/src/adapter.js",
+      "category": "managed",
+      "installedHash": "1537ff7664e92921735cbb164609923a62ab250c7121f103b0cb77a3406959b4"
+    },
+    {
+      "path": ".new-paradigm/governance/metrics/tools/javascript/src/cli.js",
+      "source": ".new-paradigm/governance/metrics/tools/javascript/src/cli.js",
+      "category": "managed",
+      "installedHash": "b23f42675170755730e2181c18aaac247660dd19a89bad7f14ee5cfdd1522f34"
+    },
+    {
+      "path": ".new-paradigm/governance/metrics/tools/javascript/src/collectors.js",
+      "source": ".new-paradigm/governance/metrics/tools/javascript/src/collectors.js",
+      "category": "managed",
+      "installedHash": "dd766d2c22ddfd667fdac5be79dcb0bef73c39e9f7349a7b9e62546fa2eca6dd"
+    },
+    {
+      "path": ".new-paradigm/governance/metrics/tools/javascript/src/definitions.js",
+      "source": ".new-paradigm/governance/metrics/tools/javascript/src/definitions.js",
+      "category": "managed",
+      "installedHash": "3bdf39f21b415ce352ea0cfa50901c6e621d8665ec50ad83a579b6422049b9c7"
+    },
+    {
+      "path": ".new-paradigm/governance/metrics/tools/javascript/src/project.js",
+      "source": ".new-paradigm/governance/metrics/tools/javascript/src/project.js",
+      "category": "managed",
+      "installedHash": "77935f1eb38707d4c836bd642c0295fbe0e881f4c02bbcf71eb1d35bce2482f5"
+    },
+    {
+      "path": ".new-paradigm/governance/tools/contract-overview/package.json",
+      "source": ".new-paradigm/governance/tools/contract-overview/package.json",
+      "category": "managed",
+      "installedHash": "56dfd18b58df4c4c1d22daae347cec72436785202d311266c075720c01ed6e38"
+    },
+    {
+      "path": ".new-paradigm/governance/tools/contract-overview/pnpm-lock.yaml",
+      "source": ".new-paradigm/governance/tools/contract-overview/pnpm-lock.yaml",
+      "category": "managed",
+      "installedHash": "2ea68ead349911bb8666fc6dc8198c7e3b965c824893af6b3edc5e1cfe466ee9"
+    },
+    {
+      "path": ".new-paradigm/governance/tools/contract-overview/src/cli.js",
+      "source": ".new-paradigm/governance/tools/contract-overview/src/cli.js",
+      "category": "managed",
+      "installedHash": "81358b31887b7981fbafc53b88f0026051b1e4fbd7fa4df2938fbf47bd68ab6f"
+    },
+    {
+      "path": ".new-paradigm/governance/tools/contract-overview/src/overview.js",
+      "source": ".new-paradigm/governance/tools/contract-overview/src/overview.js",
+      "category": "managed",
+      "installedHash": "126309861d413127bc6b5ddb0b3cb270ff782bcb559c54e3e32f089b41ca6c1a"
+    },
+    {
+      "path": ".new-paradigm/governance/tools/diagram-render/src/render.py",
+      "source": ".new-paradigm/governance/tools/diagram-render/src/render.py",
+      "category": "managed",
+      "installedHash": "6b534260c4acf3459024d2e210565b66a4f11bb44573714f24759e67496dbcb4"
+    },
+    {
+      "path": ".new-paradigm/governance/tools/diagram-render/examples/flow.json",
+      "source": ".new-paradigm/governance/tools/diagram-render/examples/flow.json",
+      "category": "managed",
+      "installedHash": "0711baab4ecdf2a898cd8c05e6327218ed2c3f986f0c2a504b358b07d5bc15c2"
+    },
+    {
+      "path": ".new-paradigm/governance/tools/diagram-render/examples/flow.png",
+      "source": ".new-paradigm/governance/tools/diagram-render/examples/flow.png",
+      "category": "managed",
+      "installedHash": "0b61fdb1cd7b6632b5485cccbd716fb4e9bc2a3d4a09c717f8561e03854ddf24"
+    }
+  ]
+}

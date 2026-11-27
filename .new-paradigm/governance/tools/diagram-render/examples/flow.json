@@ -1,0 +1,28 @@
+{
+  "title": "产品变化的最小闭环",
+  "subtitle": "示例规格 · ISO 5807 符号 · Okabe–Ito 配色",
+  "footer": "图只辅助说明；产品语义以迭代文档为准",
+  "nodes": [
+    {"id": "start", "col": 0, "row": 0, "type": "start_end", "role": "neutral", "text": "用户提出任务"},
+    {"id": "s1", "col": 0, "row": 1, "type": "process", "role": "primary", "text": "① 头脑风暴",
+     "sub": ["候选方向 ≤3，含最强反对"]},
+    {"id": "g1", "col": 0, "row": 2, "type": "decision", "role": "gate", "text": "人工确认方向"},
+    {"id": "s2", "col": 0, "row": 3, "type": "process", "role": "primary", "text": "② 产品设计",
+     "sub": ["目标 · 范围 · 验收条件"]},
+    {"id": "s3", "col": 0, "row": 4, "type": "process", "role": "primary", "text": "③ 代码契约",
+     "sub": ["一文件一契约"]},
+    {"id": "s4", "col": 0, "row": 5, "type": "process", "role": "primary", "text": "④ 代码交付",
+     "sub": ["原生检查 → 指标 → 一致性"]},
+    {"id": "g2", "col": 0, "row": 6, "type": "decision", "role": "gate", "text": "人工验收"},
+    {"id": "done", "col": 0, "row": 7, "type": "start_end", "role": "terminal", "text": "已完成"}
+  ],
+  "edges": [
+    {"from": "start", "to": "s1"},
+    {"from": "s1", "to": "g1", "label": "方向已定"},
+    {"from": "g1", "to": "s2"},
+    {"from": "s2", "to": "s3"},
+    {"from": "s3", "to": "s4"},
+    {"from": "s4", "to": "g2"},
+    {"from": "g2", "to": "done"}
+  ]
+}

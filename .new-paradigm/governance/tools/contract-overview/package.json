@@ -1,0 +1,20 @@
+{
+  "name": "@new-paradigm/contract-overview",
+  "version": "0.2.0",
+  "private": true,
+  "type": "module",
+  "packageManager": "pnpm@11.21.0",
+  "engines": {
+    "node": ">=20.19.0"
+  },
+  "bin": {
+    "new-paradigm-contract-overview": "./src/cli.js"
+  },
+  "scripts": {
+    "test": "node --test",
+    "check": "node --check src/cli.js && node --check src/overview.js"
+  },
+  "dependencies": {
+    "yaml": "2.8.1"
+  }
+}
