@@ -1,0 +1,21 @@
+{
+  "title": "Web UI 层实现分层",
+  "subtitle": "C4 Container 视角 · 上层依赖下层 · 数据与控制反向自 Host 流入浏览器",
+  "footer": "依据 docs/subsystems/web-client.md、slots.md 与 packages/client 源码；图不参与裁决",
+  "nodes": [
+    {"id": "feature", "row": 0, "col": 0, "type": "process", "role": "neutral", "text": "特性 UI 插件包",
+     "sub": ["packages/client/ui-*：一个 UI 功能一个包", "纯 props 组件：无 ctx、无订阅"]},
+    {"id": "compose", "row": 1, "col": 0, "type": "process", "role": "primary", "text": "组合与渲染",
+     "sub": ["ui-slots 类型化注册表", "ui-renderer 唯一的 ctx→React 绑定", "ui-layout 占据 root（AppFrame）"]},
+    {"id": "conversation", "row": 2, "col": 0, "type": "process", "role": "primary", "text": "会话装配",
+     "sub": ["ui-conversation：节点定义与事件折叠", "ui-chat / ui-trajectory：目标快照"]},
+    {"id": "adapter", "row": 3, "col": 0, "type": "process", "role": "primary", "text": "UI 适配",
+     "sub": ["ui-session · ui-workspace · ui-session-status", "提供 useSession 等标准钩子与访问策略"]},
+    {"id": "model", "row": 4, "col": 0, "type": "process", "role": "primary", "text": "Client 模型（React-free）",
+     "sub": ["session-controller/client：ClientSessions→SessionManager→Session", "workspace-controller/client：工作区模型"]},
+    {"id": "transport", "row": 5, "col": 0, "type": "process", "role": "primary", "text": "传输与 API 装配",
+     "sub": ["client/connection · api/gateway · api/remotes", "$events 流、rpcId 双向、代际重连"]},
+    {"id": "host", "row": 6, "col": 0, "type": "process", "role": "primary", "text": "Host 权威",
+     "sub": ["业务服务与 api/*-controller Host 面", "持久化、权限、流生产；webserver 提供页面"]}
+  ]
+}
