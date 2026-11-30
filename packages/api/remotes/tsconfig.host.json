@@ -18,6 +18,9 @@
       "path": "../gateway/tsconfig.host.json"
     },
     {
+      "path": "../../client/frontend-executor/tsconfig.host.json"
+    },
+    {
       "path": "../../core/session"
     },
     {

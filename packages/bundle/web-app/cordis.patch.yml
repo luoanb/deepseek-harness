@@ -429,6 +429,11 @@
     - id: ui-tool
       name: '@deepseek-ai/dsh-client-ui-tool'
 
+    # Model-facing app_render, answered by the page's own mermaid renderer.
+    # Mounted only on surfaces with a Client transport; headless never gets it.
+    - id: frontend-executor
+      name: '@deepseek-ai/dsh-client-frontend-executor'
+
     - id: ui-cordis
       name: '@deepseek-ai/dsh-client-ui-cordis'
 

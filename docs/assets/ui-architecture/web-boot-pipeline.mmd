@@ -1,0 +1,12 @@
+%% Web UI 启动装配流水线（对应 web-boot-pipeline-mermaid.png）
+%% 渲染：app_render（页面内 mermaid，htmlLabels: false）或 mmdc
+flowchart TD
+    A([启动 dsh --profile web 或 Desktop]) --> B["Host 扫描 dsh.client 声明<br/>ctx.clientModules 解析"]
+    B --> C["注入启动图<br/>__DSH_BOOT__ + /plugins"]
+    C --> D["浏览器入口执行<br/>apps/web: AppWebEntry"]
+    D --> E["模块阶段<br/>ModuleLoader + 平台模块"]
+    E --> F["插件阶段<br/>Cordis Loader 建 entry"]
+    F --> G{"必需插件全部激活？"}
+    G -->|是| H["挂载渲染<br/>uiRenderer.mount"]
+    G -->|否| I["拒绝启动<br/>启动页列出失败项"]
+    H --> J([AppFrame 装配完成])
