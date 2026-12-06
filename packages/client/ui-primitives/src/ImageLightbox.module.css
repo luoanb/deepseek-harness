@@ -9,10 +9,8 @@
 .stage {
   position: absolute;
   inset: var(--dsh-frame-chrome-top, 0px) 0 0;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  padding: 40px;
+  overflow: hidden;
+  touch-action: none;
 }
 
 /* Shared dimming mask below the preview and its controls. */
@@ -23,16 +21,67 @@
   backdrop-filter: var(--dsw-mask-blur);
 }
 
+/* Center-relative offset and scale are written by the component on every gesture. */
 .image {
-  position: relative;
-  max-width: min(100%, 1600px);
-  max-height: 100%;
-  object-fit: contain;
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  max-width: none;
+  max-height: none;
+  transform: translate(-50%, -50%) translate(var(--lightbox-x, 0px), var(--lightbox-y, 0px)) scale(var(--lightbox-zoom, 1));
+  transform-origin: center;
   border-radius: var(--dsw-radius-lg);
   background: var(--dsw-specific-input-major);
   border: 0;
   box-shadow: var(--dsw-elevation-prominent);
+  opacity: 0;
+  cursor: grab;
+  user-select: none;
+  -webkit-user-drag: none;
+  will-change: transform;
 }
+
+.image[data-ready] { opacity: 1; }
+.image:active { cursor: grabbing; }
+
+.toolbar {
+  position: absolute;
+  left: 50%;
+  bottom: 24px;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  padding: 4px;
+  border: 0.5px solid var(--dsw-alias-border-l2-darkmode-thin);
+  border-radius: 999px;
+  corner-shape: round;
+  background: var(--dsw-specific-input-major);
+  box-shadow: var(--dsw-elevation-prominent);
+  transform: translateX(-50%);
+}
+
+.tool {
+  display: grid;
+  place-items: center;
+  min-width: 32px;
+  height: 32px;
+  padding: 0 6px;
+  border: 0;
+  border-radius: 999px;
+  corner-shape: round;
+  background: transparent;
+  color: var(--dsw-alias-label-primary);
+  font-size: 13px;
+  line-height: 16px;
+  cursor: pointer;
+}
+
+.tool:hover { background: var(--dsw-alias-bg-mask-1); }
+
+.tool:focus-visible { outline: var(--dsw-focus-ring-width) solid var(--dsw-focus-ring-color, var(--dsw-alias-state-business-primary)); outline-offset: 2px; }
+
+.scale { min-width: 56px; font-variant-numeric: tabular-nums; }
 
 .close {
   position: absolute;

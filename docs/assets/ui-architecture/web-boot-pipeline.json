@@ -1,0 +1,35 @@
+{
+  "title": "Web UI 启动装配流水线",
+  "subtitle": "Host 装配 → 浏览器两阶段启动 → 挂载",
+  "footer": "依据 docs/subsystems/client-modules.md、web-client.md 与 packages/client/web 源码；图不参与裁决",
+  "nodes": [
+    {"id": "start", "row": 0, "col": 0, "type": "start_end", "role": "neutral", "text": "启动 dsh --profile web 或 Desktop"},
+    {"id": "scan", "row": 1, "col": 0, "type": "process", "role": "primary", "text": "Host 扫描 dsh.client 声明",
+     "sub": ["ctx.clientModules 解析包与客户端产物"]},
+    {"id": "inject", "row": 2, "col": 0, "type": "process", "role": "primary", "text": "注入启动图与组合脚本",
+     "sub": ["window.__DSH_BOOT__ + /plugins 路由"]},
+    {"id": "entry", "row": 3, "col": 0, "type": "process", "role": "primary", "text": "浏览器入口执行",
+     "sub": ["apps/web：AppWebEntry.run()"]},
+    {"id": "modules", "row": 4, "col": 0, "type": "process", "role": "primary", "text": "模块阶段",
+     "sub": ["ModuleLoader + PLATFORM_MODULES 预取"]},
+    {"id": "plugins", "row": 5, "col": 0, "type": "process", "role": "primary", "text": "插件阶段",
+     "sub": ["Cordis Loader 按图建 entry 并等待 settle"]},
+    {"id": "audit", "row": 6, "col": 0, "type": "decision", "role": "primary", "text": "必需插件全部激活？"},
+    {"id": "mount", "row": 7, "col": 0, "type": "process", "role": "primary", "text": "挂载与渲染",
+     "sub": ["uiRenderer.mount → renderSlot('root')"]},
+    {"id": "done", "row": 8, "col": 0, "type": "start_end", "role": "terminal", "text": "AppFrame 装配完成"},
+    {"id": "fail", "row": 6, "col": 1, "type": "process", "role": "risk", "text": "拒绝启动",
+     "sub": ["启动页列出未激活的必需插件"]}
+  ],
+  "edges": [
+    {"from": "start", "to": "scan"},
+    {"from": "scan", "to": "inject"},
+    {"from": "inject", "to": "entry"},
+    {"from": "entry", "to": "modules"},
+    {"from": "modules", "to": "plugins"},
+    {"from": "plugins", "to": "audit"},
+    {"from": "audit", "to": "mount", "label": "是"},
+    {"from": "mount", "to": "done"},
+    {"from": "audit", "to": "fail", "label": "否"}
+  ]
+}
