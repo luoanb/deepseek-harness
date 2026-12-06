@@ -19,6 +19,7 @@ Build Desktop installers locally or through Windows or macOS Actions, choose dep
 - [macOS self-hosted packaging](#macos-actions)
 - [Unsigned Windows test installer](#unsigned-windows-test-installer)
 - [Local macOS DMG without release signing](#local-macos-dmg-without-release-signing)
+- [Local Linux packages](#local-linux-packages)
 - [macOS release signing and diagnostics](#macos-release-signing)
 - [Directory builds and preparation](#directory-and-preparation)
 - [Local Official bundles from a loopback registry](#local-official-bundles-from-a-loopback-registry)
@@ -97,7 +98,7 @@ pnpm run package:desktop:mac:x64
 pnpm run package:desktop:win:x64
 ```
 
-The macOS arm64 command requires Apple Silicon. The macOS x64 command runs on Intel macOS or Apple Silicon with Rosetta. The Windows x64 command requires Windows x64. Linux is not a supported Desktop release target.
+The macOS arm64 command requires Apple Silicon. The macOS x64 command runs on Intel macOS or Apple Silicon with Rosetta. The Windows x64 command requires Windows x64. The Linux x64 command requires Linux x64 and produces unsigned local packages only.
 
 Both release and local unsigned macOS DMGs use LZMA compression (`dmg.format: 'ULMO'`) in [the electron-builder configuration](../scripts/electron-builder-config.mjs). A [build-time patch](../../../patches/app-builder-lib@26.17.0.patch) adds this format to the pinned builder's validation and TypeScript declarations.
 
@@ -177,6 +178,20 @@ pnpm run package:desktop:mac:x64:unsigned
 Add `--check` to validate local configuration and tools without building, or `--dir` to stop at the unpacked application. The DMG is `apps/desktop/.desktop-build/targets/<target>/unsigned-artifacts/deepseek-harness-<version>-mac-<arch>-unsigned.dmg`. After all checks pass, the command prints `DMG:` followed by its absolute path. Open it and copy the application to a local test directory.
 
 These commands ignore `.env.macos` and inherited release settings, use `com.deepseek.harness` as the app ID, and omit automatic-update and mandatory-update configuration. Build tools, standard network proxies, and `DSH_DESKTOP_NPM_REGISTRY` remain available from the shell. They skip Developer ID signing, Apple notarization, temporary signing keychains, and notarization proxy changes. Electron receives a local ad-hoc signature without certificates so the modified executable can run; the DMG is unsigned. Both preparation and the assembled application still run runtime integrity and smoke checks. Local builds omit update feeds, ZIPs, and release completion records, and the upload commands cannot publish them. macOS may require approval in System Settings → Privacy & Security to open an unnotarized application. These builds stage no Computer Use helper, so Computer Use reports the missing helper when it prepares.
+
+<a id="local-linux-packages"></a>
+
+## Local Linux packages
+
+On a Linux x64 build host, run one command from the repository root after `pnpm install`:
+
+```sh
+pnpm run package:desktop:linux:x64
+```
+
+Add `--check` to validate local configuration and tools without building, or `--dir` to stop at the unpacked application. The command reads no `.env.windows` or `.env.macos`, uses `com.deepseek.harness` as the app ID, and omits signing, notarization, update feeds, and release completion records. It produces the AppImage and deb in `apps/desktop/.desktop-build/targets/linux-x64/unsigned-artifacts/`, with the unpacked application under `linux-unpacked` and `deepseek-harness` as its executable. The packaged-runtime smoke check runs against that layout before the command succeeds.
+
+Image decoding is not supported by Linux packages yet: Electron's Linux binary leaks the system GLib symbols into the process, so sharp's bundled libvips crashes with a segmentation fault on the first decoded image ([electron#46323](https://github.com/electron/electron/issues/46323)). The runtime smoke skips the sharp check on Linux and reports it as unverified; attaching an image can terminate the application.
 
 <a id="macos-release-signing"></a>
 

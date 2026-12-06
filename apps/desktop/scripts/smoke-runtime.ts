@@ -48,10 +48,19 @@ export async function smokeDesktopRuntime(
     npm_config_userconfig: join(home, 'npmrc'), npm_config_globalconfig: join(home, 'npmrc'),
     npm_config_store_dir: join(home, 'store'), npm_config_enable_global_virtual_store: 'false',
   }
-  const host = new DesktopHostProcess(node, root, profile, undefined, hostEnvironment,
+  const createHost = () => new DesktopHostProcess(node, root, profile, undefined, hostEnvironment,
     undefined, join(resourcesRuntime, 'primary-runtime'),
     { pnpm: join(resourcesRuntime, 'primary-runtime', 'dependencies', 'pnpm', 'bin', 'pnpm.mjs'), nodeBin: join(resourcesRuntime, 'bin') })
+  let host = createHost()
   let timer: ReturnType<typeof setTimeout> | undefined
+  const startHost = async () => {
+    const ready = await Promise.race([host.start(), new Promise<never>((_, reject) => {
+      timer = setTimeout(() => { reject(new Error('desktop runtime: Host readiness exceeded 120 seconds')) }, 120_000)
+    })])
+    clearTimeout(timer)
+    timer = undefined
+    return ready
+  }
   try {
     writeFileSync(join(home, 'npmrc'), '')
     createPluginProfile(profile)
@@ -181,11 +190,8 @@ export function apply(ctx) {
     manifest.dsh.profile.bundles.push(pluginName)
     writeFileSync(join(profile, 'package.json'), JSON.stringify(manifest))
     writeFileSync(join(profile, 'cordis.patch.yml'), '- id: webserver\n  config:\n    host: 127.0.0.1\n    port: 0\n')
-    const ready = await Promise.race([host.start(), new Promise<never>((_, reject) => {
-      timer = setTimeout(() => { reject(new Error('desktop runtime: Host readiness exceeded 120 seconds')) }, 120_000)
-    })])
-    clearTimeout(timer)
-    const cookie = ready.authenticationCookie
+    let ready = await startHost()
+    let cookie = ready.authenticationCookie
     const response = await fetch(new URL('/', ready.url), { headers: { cookie } })
     if (response.status !== 200 || !(await response.text()).includes('<html')) {
       throw new Error('desktop runtime: packaged frontend smoke failed')
@@ -196,9 +202,24 @@ export function apply(ctx) {
       headers: { cookie }, signal: AbortSignal.timeout(120_000),
     })
     const installationResult = await installation.text()
-    const installed = await fetch(new URL('/desktop-smoke-installed', ready.url), { headers: { cookie } })
+    let installed = await fetch(new URL('/desktop-smoke-installed', ready.url), { headers: { cookie } })
     if (!installation.ok || !installed.ok || await installed.text() !== 'installed plugin ready') {
-      throw new Error(`desktop runtime: bundled pnpm plugin installation failed: ${installationResult}`)
+      // Without HMR (for example when inotify watches are exhausted) an installed bundle takes
+      // effect only after a restart, which is the Desktop flow for that result.
+      const application = installation.ok
+        ? (JSON.parse(installationResult) as { readonly application?: unknown }).application
+        : undefined
+      if (application !== 'restart-required') {
+        throw new Error(`desktop runtime: bundled pnpm plugin installation failed: ${installationResult}`)
+      }
+      await host.stop()
+      host = createHost()
+      ready = await startHost()
+      cookie = ready.authenticationCookie
+      installed = await fetch(new URL('/desktop-smoke-installed', ready.url), { headers: { cookie } })
+      if (!installed.ok || await installed.text() !== 'installed plugin ready') {
+        throw new Error(`desktop runtime: bundled pnpm plugin installation failed after restart: ${installationResult}`)
+      }
     }
     const skills = await fetch(new URL('/desktop-smoke-skills', ready.url), { headers: { cookie }, signal: AbortSignal.timeout(120_000) })
     if (!skills.ok) throw new Error(`desktop runtime: Office skill loading failed: ${await skills.text()}`)

@@ -19,6 +19,7 @@ description: "在本地或 Windows／macOS Actions 中生成 Desktop 安装包�
 - [macOS 自托管打包](#macos-actions)
 - [未签名 Windows 测试安装包](#unsigned-windows-test-installer)
 - [无发布签名的本地 macOS DMG](#local-macos-dmg-without-release-signing)
+- [本地 Linux 安装包](#local-linux-packages)
 - [macOS 发布签名与诊断](#macos-release-signing)
 - [目录构建与准备](#directory-and-preparation)
 - [用回环 registry 安装本地 Official 包](#local-official-bundles-from-a-loopback-registry)
@@ -97,7 +98,7 @@ pnpm run package:desktop:mac:x64
 pnpm run package:desktop:win:x64
 ```
 
-macOS arm64 命令要求 Apple Silicon。macOS x64 命令可以在 Intel macOS 或带 Rosetta 的 Apple Silicon 上运行。Windows x64 命令要求 Windows x64。Linux 不是受支持的 Desktop 发布目标。
+macOS arm64 命令要求 Apple Silicon。macOS x64 命令可以在 Intel macOS 或带 Rosetta 的 Apple Silicon 上运行。Windows x64 命令要求 Windows x64。Linux x64 命令要求 Linux x64，并且只产本地无签名安装包。
 
 macOS 正式发布和本地未签名 DMG 都通过 [electron-builder 配置](../scripts/electron-builder-config.mjs)中的 `dmg.format: 'ULMO'` 使用 LZMA 压缩。[构建时补丁](../../../patches/app-builder-lib@26.17.0.patch)为固定版本 builder 的校验规则和 TypeScript 声明添加此格式。
 
@@ -177,6 +178,20 @@ pnpm run package:desktop:mac:x64:unsigned
 添加 `--check` 仅验证本地配置和工具而不构建，或添加 `--dir` 只生成解包应用。DMG 路径为 `apps/desktop/.desktop-build/targets/<target>/unsigned-artifacts/deepseek-harness-<version>-mac-<arch>-unsigned.dmg`。所有检查通过后，命令打印 `DMG:` 及其绝对路径。打开后将应用复制到本地测试目录。
 
 这些命令忽略 `.env.macos` 和继承的发布配置，使用 `com.deepseek.harness` 作为应用 ID，并省略自动更新和强制更新配置。构建工具、标准网络代理与 `DSH_DESKTOP_NPM_REGISTRY` 仍可从 shell 提供。它们跳过 Developer ID 签名、Apple 公证、临时签名钥匙串和公证代理修改。Electron 使用无需证书的本地 ad-hoc 签名，以便修改后的可执行文件能够运行；DMG 不签名。准备阶段和组装后的应用仍执行运行时完整性与冒烟检查。本地构建不生成更新源、ZIP 或发布完成记录，上传命令无法发布这些产物。macOS 可能要求在“系统设置 → 隐私与安全性”中批准打开未经公证的应用。这类构建不放入 Computer Use helper，Computer Use 准备时会报告 helper 缺失。
+
+<a id="local-linux-packages"></a>
+
+## 本地 Linux 安装包
+
+在 Linux x64 构建机上执行 `pnpm install` 后，从仓库根目录运行一条命令：
+
+```sh
+pnpm run package:desktop:linux:x64
+```
+
+添加 `--check` 仅验证本地配置和工具而不构建，或添加 `--dir` 只生成解包应用。该命令不读取 `.env.windows` 或 `.env.macos`，使用 `com.deepseek.harness` 作为应用 ID，并省略签名、公证、更新源和发布完成记录。它在 `apps/desktop/.desktop-build/targets/linux-x64/unsigned-artifacts/` 生成 AppImage 与 deb，解包应用位于 `linux-unpacked`，可执行文件名为 `deepseek-harness`。命令成功前会按该布局运行打包后运行时冒烟检查。
+
+Linux 安装包暂不支持图片解码：Electron 的 Linux 二进制会把系统 GLib 符号泄漏到进程空间，sharp 内置的 libvips 在解码第一张图片时会发生段错误（[electron#46323](https://github.com/electron/electron/issues/46323)）。运行时冒烟在 Linux 上跳过 sharp 检查并将其标记为未验证；附加图片可能导致应用退出。
 
 <a id="macos-release-signing"></a>
 

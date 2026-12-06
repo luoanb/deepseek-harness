@@ -102,6 +102,14 @@ it.each(['missing manifest', 'dangling symlink', 'absent'] as const)(
   },
 )
 
+it('treats an ASAR null entry as an absent engine package', () => {
+  const fixture = engineTree()
+  // Electron's ASAR filesystem reports a missing entry as null rather than undefined.
+  vi.mocked(lstatSync).mockImplementation(() => null as never)
+  const error = thrownBy(() => fixture.resolveEnginePackage(fixture.name))
+  expect(error).toBe(fixture.resolve.mock.results[0]?.value)
+})
+
 it('keeps a Node resolution error other than MODULE_NOT_FOUND unchanged', () => {
   const fixture = engineTree()
   mkdirSync(fixture.directory, { recursive: true })

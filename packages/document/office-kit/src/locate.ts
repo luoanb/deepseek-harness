@@ -49,6 +49,7 @@ export function resolveKitModule(lookupKitEntry: KitEntryLookup): KitModuleResol
  * WASM and paths outside archives stay unchanged. Kit validates the returned manifest and required engine assets.
  * @throws Node's error if `kitEntry` cannot be used by `createRequire`.
  * On invocation, the callback preserves Node errors for absent packages and other resolution failures.
+ * Electron's ASAR filesystem reports a missing entry as `null` rather than `undefined`, so both mean absent.
  * An installed package with an unresolvable manifest throws an incomplete-installation Error with the Node error as its cause,
  * preventing engine fallback. Filesystem inspection errors propagate unchanged.
  */
@@ -61,7 +62,7 @@ export function createEnginePackageResolver(kitEntry: string | URL): EnginePacka
     } catch (error) {
       if (error instanceof Error && 'code' in error && error.code === 'MODULE_NOT_FOUND') {
         const installed = (fromKit.resolve.paths(name) ?? []).some(directory =>
-          lstatSync(join(directory, name), { throwIfNoEntry: false }) !== undefined,
+          lstatSync(join(directory, name), { throwIfNoEntry: false }) != null,
         )
         if (installed) throw new Error(`Installed LibreOfficeKit package is incomplete: ${name}. Reinstall the package.`, { cause: error })
       }
