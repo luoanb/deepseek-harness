@@ -13,10 +13,6 @@ import { checkPnpm } from './pnpm-smoke.mjs'
 const runtime = process.argv[2]
 assert.ok(runtime, 'Pass the filtered resources/dsh directory')
 const root = resolve(runtime)
-// Electron's Linux binary leaks the system glib symbols into the process space, so sharp's
-// bundled libvips segfaults on the first decode (electron/electron#46323). Linux packaging
-// therefore does not verify image decoding yet; see apps/desktop/packaging/README.md.
-const verifiesSharp = process.platform !== 'linux'
 const descriptor = JSON.parse(readFileSync(join(root, 'desktop-runtime.json'), 'utf8'))
 assert.equal(process.versions.node, descriptor.release.nodeVersion, 'Run with the Electron Node runtime version')
 assert.equal(process.platform, descriptor.platform)
@@ -144,8 +140,7 @@ try {
   console.error('runtime payload: koffi')
   checkKoffi()
   console.error('runtime payload: sharp')
-  if (verifiesSharp) await checkSharp()
-  else console.error('runtime payload: sharp skipped on Linux (electron/electron#46323)')
+  await checkSharp()
   console.error('runtime payload: html')
   checkHtml()
   console.error('runtime payload: pty')
@@ -161,5 +156,5 @@ try {
 // Natural event-loop drain includes node-pty's worker and console-list helper teardown.
 process.once('beforeExit', () => {
   console.log(JSON.stringify({ node: process.versions.node, platform: process.platform, arch: process.arch,
-    koffi: true, sharp: verifiesSharp, html: true, pty: true, pnpm: true, grep: true, glob: true }))
+    koffi: true, sharp: true, html: true, pty: true, pnpm: true, grep: true, glob: true }))
 })

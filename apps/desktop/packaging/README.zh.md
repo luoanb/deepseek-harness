@@ -191,7 +191,7 @@ pnpm run package:desktop:linux:x64
 
 添加 `--check` 仅验证本地配置和工具而不构建，或添加 `--dir` 只生成解包应用。该命令不读取 `.env.windows` 或 `.env.macos`，使用 `com.deepseek.harness` 作为应用 ID，并省略签名、公证、更新源和发布完成记录。它在 `apps/desktop/.desktop-build/targets/linux-x64/unsigned-artifacts/` 生成 AppImage 与 deb，解包应用位于 `linux-unpacked`，可执行文件名为 `deepseek-harness`。命令成功前会按该布局运行打包后运行时冒烟检查。
 
-Linux 安装包暂不支持图片解码：Electron 的 Linux 二进制会把系统 GLib 符号泄漏到进程空间，sharp 内置的 libvips 在解码第一张图片时会发生段错误（[electron#46323](https://github.com/electron/electron/issues/46323)）。运行时冒烟在 Linux 上跳过 sharp 检查并将其标记为未验证；附加图片可能导致应用退出。
+Linux 上的图片处理使用补丁版 sharp：Electron 的 Linux 二进制会把系统 GLib 符号泄漏到进程空间，解码第一张图片时会让内置 libvips 崩溃（[electron#46323](https://github.com/electron/electron/issues/46323)）。补丁版保持 sharp 的 API 不变，只替换原生二进制；macOS 与 Windows 继续使用官方 sharp。运行时冒烟在所有平台解码并重新编码一张图片。
 
 <a id="macos-release-signing"></a>
 

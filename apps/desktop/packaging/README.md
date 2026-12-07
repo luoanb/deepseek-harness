@@ -191,7 +191,7 @@ pnpm run package:desktop:linux:x64
 
 Add `--check` to validate local configuration and tools without building, or `--dir` to stop at the unpacked application. The command reads no `.env.windows` or `.env.macos`, uses `com.deepseek.harness` as the app ID, and omits signing, notarization, update feeds, and release completion records. It produces the AppImage and deb in `apps/desktop/.desktop-build/targets/linux-x64/unsigned-artifacts/`, with the unpacked application under `linux-unpacked` and `deepseek-harness` as its executable. The packaged-runtime smoke check runs against that layout before the command succeeds.
 
-Image decoding is not supported by Linux packages yet: Electron's Linux binary leaks the system GLib symbols into the process, so sharp's bundled libvips crashes with a segmentation fault on the first decoded image ([electron#46323](https://github.com/electron/electron/issues/46323)). The runtime smoke skips the sharp check on Linux and reports it as unverified; attaching an image can terminate the application.
+Image processing uses a patched sharp build on Linux: Electron's Linux binary leaks the system GLib symbols into the process, which crashes the bundled libvips on the first decoded image ([electron#46323](https://github.com/electron/electron/issues/46323)). The patched build keeps sharp's API and changes only the native binary; macOS and Windows use upstream sharp. The runtime smoke decodes and re-encodes an image on every platform.
 
 <a id="macos-release-signing"></a>
 
