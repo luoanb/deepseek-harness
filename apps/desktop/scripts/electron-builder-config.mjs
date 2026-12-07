@@ -256,10 +256,13 @@ export function createElectronBuilderConfig(
       target: ['nsis'],
     },
     linux: {
-      icon: fileURLToPath(new URL('../resources/icon.png', import.meta.url)),
+      // A scalable icon installs under hicolor/scalable/apps; one PNG keeps its own non-standard size directory.
+      icon: fileURLToPath(new URL('../resources/icon.svg', import.meta.url)),
       category: 'Development',
       // Fixed so the packaged-runtime smoke can locate the application reliably.
       executableName: 'deepseek-harness',
+      // Electron uses desktopName as the Wayland app id; it must name the installed desktop entry.
+      syncDesktopName: true,
       target: ['AppImage', 'deb'],
     },
     nsis: {

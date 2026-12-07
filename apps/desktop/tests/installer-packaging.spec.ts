@@ -102,6 +102,22 @@ describe('installer preparation preserves application dependencies', () => {
     expect(config.artifactName).toBe('deepseek-harness-${version}-${os}-${arch}-unsigned.${ext}')
   })
 
+  it('links the Linux window and icon to the installed desktop entry', async () => {
+    const { createElectronBuilderConfig } = await import('../scripts/electron-builder-config.mjs')
+    const config = createElectronBuilderConfig({
+      DSH_DESKTOP_APP_ID: 'com.example.installer',
+      DSH_DESKTOP_TARGET_PLATFORM: 'linux',
+      DSH_DESKTOP_TARGET_ARCH: 'x64',
+      DSH_DESKTOP_UNSIGNED: '1',
+    }, 'linux', 'x64')
+    const metadata: { desktopName?: string } = JSON.parse(readFileSync(new URL('../package.json', import.meta.url), 'utf8'))
+    // A scalable SVG installs under hicolor/scalable/apps; electron-builder keeps one PNG at its native size dir.
+    expect(config.linux.icon).toMatch(/resources[\\/]icon\.svg$/u)
+    expect(config.linux.syncDesktopName).toBe(true)
+    // Electron uses desktopName as the Wayland app id, so it must name the installed entry.
+    expect(metadata.desktopName).toBe(`${config.linux.executableName}.desktop`)
+  })
+
   it('packages every preload entry point the shell loads', async () => {
     const { readdirSync, readFileSync } = await import('node:fs')
     const sourceDirectory = new URL('../src/', import.meta.url)

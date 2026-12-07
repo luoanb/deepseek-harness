@@ -193,6 +193,8 @@ Add `--check` to validate local configuration and tools without building, or `--
 
 Image processing uses a patched sharp build on Linux: Electron's Linux binary leaks the system GLib symbols into the process, which crashes the bundled libvips on the first decoded image ([electron#46323](https://github.com/electron/electron/issues/46323)). The patched build keeps sharp's API and changes only the native binary; macOS and Windows use upstream sharp. The runtime smoke decodes and re-encodes an image on every platform.
 
+Install the deb with `sudo dpkg -i`. Its post-install script installs the bundled AppArmor profile, which is what lets the application create user namespaces on Ubuntu releases that restrict them, and adjusts the `chrome-sandbox` mode for hosts without user namespaces. Do not unpack the deb by hand or run the executable from `linux-unpacked`: both skip that script, and the application exits at startup with `The SUID sandbox helper binary was found, but is not configured correctly`. The AppImage adds `--no-sandbox` when the host cannot create unprivileged user namespaces, because FUSE mounts do not carry setuid bits.
+
 <a id="macos-release-signing"></a>
 
 ## macOS release signing and diagnostics

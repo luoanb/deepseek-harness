@@ -193,6 +193,8 @@ pnpm run package:desktop:linux:x64
 
 Linux 上的图片处理使用补丁版 sharp：Electron 的 Linux 二进制会把系统 GLib 符号泄漏到进程空间，解码第一张图片时会让内置 libvips 崩溃（[electron#46323](https://github.com/electron/electron/issues/46323)）。补丁版保持 sharp 的 API 不变，只替换原生二进制；macOS 与 Windows 继续使用官方 sharp。运行时冒烟在所有平台解码并重新编码一张图片。
 
+用 `sudo dpkg -i` 安装 deb。安装后脚本会安装随包的 AppArmor profile，在限制非特权 user namespace 的 Ubuntu 版本上，正是它让应用可以创建 user namespace，并按宿主能力调整 `chrome-sandbox` 的模式。不要手工解包 deb，也不要直接运行 `linux-unpacked` 中的可执行文件：两者都会跳过该脚本，应用会在启动时以 `The SUID sandbox helper binary was found, but is not configured correctly` 退出。当宿主无法创建非特权 user namespace 时，AppImage 会附加 `--no-sandbox`，因为 FUSE 挂载不携带 setuid 位。
+
 <a id="macos-release-signing"></a>
 
 ## macOS 发布签名与诊断
