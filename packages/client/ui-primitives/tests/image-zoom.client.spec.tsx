@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 
 import { describe, expect, it } from 'vitest'
-import { IMAGE_ZOOM, clampView, fitZoom, maximumZoom, panBy, zoomAround, type ImageView } from '../src/image-zoom.ts'
+import { IMAGE_ZOOM, clampView, fitZoom, maximumZoom, panBy, zoomAround, type ImageView } from '../src/client/image-zoom.ts'
 
 const stage = { width: 800, height: 600 }
 const intrinsic = { width: 1600, height: 1200 }

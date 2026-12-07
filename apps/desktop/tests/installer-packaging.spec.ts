@@ -110,7 +110,7 @@ describe('installer preparation preserves application dependencies', () => {
       DSH_DESKTOP_TARGET_ARCH: 'x64',
       DSH_DESKTOP_UNSIGNED: '1',
     }, 'linux', 'x64')
-    const metadata: { desktopName?: string } = JSON.parse(readFileSync(new URL('../package.json', import.meta.url), 'utf8'))
+    const metadata = JSON.parse(readFileSync(new URL('../package.json', import.meta.url), 'utf8')) as { desktopName?: string }
     // A scalable SVG installs under hicolor/scalable/apps; electron-builder keeps one PNG at its native size dir.
     expect(config.linux.icon).toMatch(/resources[\\/]icon\.svg$/u)
     expect(config.linux.syncDesktopName).toBe(true)
