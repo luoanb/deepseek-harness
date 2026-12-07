@@ -1,4 +1,4 @@
-/** Shared geometry for the Windows main-window caption. */
+/** Shared geometry for the Windows and Linux main-window caption. */
 
-/** Windows application titlebar height in device-independent pixels. */
+/** Caption height in device-independent pixels for the Windows and Linux titlebar overlay. */
 export const WINDOWS_TITLEBAR_HEIGHT = 40

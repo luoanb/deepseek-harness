@@ -272,7 +272,8 @@ it.each([false, true])('starts welcome onboarding without carrying update focus 
   expect(state.menu).toHaveBeenCalledTimes(initialMenus)
   changed(event, 'en')
   expect(state.dialogLocale!().id).toBe('en')
-  expect(state.menu).toHaveBeenCalledTimes(initialMenus + 1)
+  // Linux suppresses the native menu, so a locale change only relabels the tray/menu on macOS and Windows.
+  expect(state.menu).toHaveBeenCalledTimes(initialMenus + (process.platform === 'linux' ? 0 : 1))
   expect(await bootstrap(event)).toEqual({ languages: ['en-US'], preference: 'en' })
   const welcomeCount = state.beforeWelcome.mock.calls.length
   state.hasApiKey = true
