@@ -53,7 +53,6 @@
   align-items: center;
   gap: 2px;
   padding: 4px;
-  border: 0.5px solid var(--dsw-alias-border-l2-darkmode-thin);
   border-radius: 999px;
   corner-shape: round;
   background: var(--dsw-specific-input-major);
@@ -77,7 +76,9 @@
   cursor: pointer;
 }
 
-.tool:hover { background: var(--dsw-alias-bg-mask-1); }
+@media (hover: hover) {
+  .tool:hover { background: var(--dsw-alias-bg-mask-1); }
+}
 
 .tool:focus-visible { outline: var(--dsw-focus-ring-width) solid var(--dsw-focus-ring-color, var(--dsw-alias-state-business-primary)); outline-offset: 2px; }
 
