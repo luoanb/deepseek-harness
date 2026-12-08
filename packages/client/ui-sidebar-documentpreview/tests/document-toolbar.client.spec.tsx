@@ -56,13 +56,18 @@ describe('document toolbar', () => {
       renderSlot={() => null}
     />)
     await settle()
-    const picker = view.queryByRole('button', { name: 'openWith' })
+    const picker = view.container.querySelector('[data-document-viewer-menu], [data-document-viewer-switch]')
     expect(picker !== null).toBe(supportsText)
     expect(h.read).not.toHaveBeenCalled()
     expect(h.bytes).toHaveBeenCalledTimes(1)
     if (picker !== null) {
+      // Two viewers switch on the click itself, and the name says which one it selects.
+      const shown = picker.textContent
+      expect(picker.getAttribute('aria-label')).toBe(`switchViewer(current=${shown},name=Plain text)`)
       fireEvent.click(picker)
-      expect(screen.getByRole('menuitem', { name: 'Plain text' })).toBeDefined()
+      await settle()
+      expect(view.container.querySelector('[data-document-preview]')?.getAttribute('data-document-preview')).toBe(PLAIN_BODY_ID)
+      expect(view.container.querySelector('[data-document-viewer-switch]')?.textContent).toBe('Plain text')
     } else {
       expect(view.container.textContent).not.toContain('Plain text')
       expect(view.queryByRole('button', { name: 'wrap.aria' })).toBeNull()
@@ -73,7 +78,7 @@ describe('document toolbar', () => {
     const h = harness({ 1: page(1, ['held'], true) })
     const view = render(<TextPreview {...h.props()} />)
     await settle()
-    expect(view.queryByRole('button', { name: 'openWith' })).toBeNull()
+    expect(view.container.querySelector('[data-document-viewer-menu], [data-document-viewer-switch]')).toBeNull()
     expect(view.container.textContent).toContain('held')
   })
 
@@ -242,12 +247,12 @@ describe('document toolbar', () => {
     } as TextPreviewProps
     const view = render(<TextPreview {...props} />)
     await settle()
-    expect(view.container.querySelector('[data-document-viewer-menu]')).toBeNull()
+    expect(view.container.querySelector('[data-document-viewer-menu], [data-document-viewer-switch]')).toBeNull()
     expect(view.container.querySelector('[data-textpreview-tool="reload"]')).not.toBeNull()
     h.controller.abort()
   })
 
-  it('keeps the plain-text fallback in the picker for a non-binary suffix of the same viewer', async () => {
+  it('switches between the two viewers of a non-binary suffix in place, wrapping back', async () => {
     const h = harness()
     h.bytes.mockResolvedValue({ ok: true, value: { absolutePath: '/host/project/work/logo.svg', version: 'v1', offset: 0, data: new TextEncoder().encode('<svg/>'), bytes: 6, eof: true } })
     const image: DocumentPreviewDefinition = {
@@ -267,9 +272,20 @@ describe('document toolbar', () => {
     } as TextPreviewProps
     const view = render(<TextPreview {...props} />)
     await settle()
-    fireEvent.click(view.container.querySelector('[data-document-viewer-menu]')!)
-    expect(screen.getByRole('menuitem', { name: 'Image' })).toBeDefined()
-    expect(screen.getByRole('menuitem', { name: 'viewer.text' })).toBeDefined()
+    const switchButton = (): Element | null => view.container.querySelector('[data-document-viewer-switch]')
+    const shown = (): string | null | undefined => view.container.querySelector('[data-document-preview]')?.getAttribute('data-document-preview')
+    expect(view.container.querySelector('[data-document-viewer-menu]')).toBeNull()
+    expect(switchButton()?.textContent).toBe('Image')
+    expect(switchButton()?.getAttribute('aria-label')).toBe('switchViewer(current=Image,name=viewer.text)')
+    fireEvent.click(switchButton()!)
+    await settle()
+    expect(shown()).toBe(PLAIN_BODY_ID)
+    expect(switchButton()?.textContent).toBe('viewer.text')
+    expect(switchButton()?.getAttribute('aria-label')).toBe('switchViewer(current=viewer.text,name=Image)')
+    fireEvent.click(switchButton()!)
+    await settle()
+    expect(shown()).toBe('image')
+    expect(switchButton()?.textContent).toBe('Image')
     h.controller.abort()
   })
 
@@ -278,6 +294,7 @@ describe('document toolbar', () => {
     const props = codeProps(h)
     const view = render(<TextPreview {...props} useDocumentPreviews={selector => selector([
       ...props.useDocumentPreviews(value => value), textBodyDefinition(() => 'viewer.text'),
+      { ...binary, id: 'extra-a', title: () => 'Extra A' }, { ...binary, id: 'extra-b', title: () => 'Extra B' },
     ])} />)
     await settle()
     fireEvent.click(view.container.querySelector('[data-document-viewer-menu]')!)
@@ -302,7 +319,7 @@ describe('document toolbar', () => {
     expect(view.container.querySelector('[data-textpreview-state="unsupported"]')).not.toBeNull()
     expect(view.container.querySelector('[data-textpreview-unsupported]')?.textContent).toContain('unsupportedFile')
     expect(view.container.querySelector('[data-textpreview-path]')).not.toBeNull()
-    expect(view.container.querySelector('[data-document-viewer-menu]')).toBeNull()
+    expect(view.container.querySelector('[data-document-viewer-menu], [data-document-viewer-switch]')).toBeNull()
     expect(view.container.querySelector('[data-textpreview-tool="reload"]')).toBeNull()
     // Both handoff seats receive the file once its Host path is known.
     const header = view.container.querySelector('[data-textpreview-path]')?.parentElement
@@ -328,6 +345,57 @@ describe('document toolbar', () => {
     expect(view.container.querySelector('[data-textpreview-state="unsupported"]')).toBeNull()
     expect(h.read).toHaveBeenCalledTimes(1)
     expect(view.container.textContent).toContain('plain line')
+    h.controller.abort()
+  })
+
+  it('cycles up to three viewers in display order and wraps back to the first', async () => {
+    const h = harness({ 1: page(1, ['held'], true) })
+    const first: DocumentPreviewDefinition = { id: 'first', extensions: ['md'], title: () => 'First', loading: 'text-pages' }
+    const second: DocumentPreviewDefinition = { id: 'second', extensions: ['md'], title: () => 'Second', loading: 'text-pages' }
+    const view = render(<TextPreview
+      {...h.props()}
+      useDocumentPreviews={selector => selector([first, second, textBodyDefinition(() => 'viewer.text')])}
+    />)
+    await settle()
+    const switchButton = (): Element | null => view.container.querySelector('[data-document-viewer-switch]')
+    const shown = (): string | null | undefined => view.container.querySelector('[data-document-preview]')?.getAttribute('data-document-preview')
+    expect(view.container.querySelector('[data-document-viewer-menu]')).toBeNull()
+    expect(switchButton()?.textContent).toBe('First')
+    expect(switchButton()?.getAttribute('aria-label')).toBe('switchViewer(current=First,name=Second)')
+    fireEvent.click(switchButton()!)
+    await settle()
+    expect(shown()).toBe('second')
+    expect(switchButton()?.getAttribute('aria-label')).toBe('switchViewer(current=Second,name=viewer.text)')
+    fireEvent.click(switchButton()!)
+    await settle()
+    expect(shown()).toBe(PLAIN_BODY_ID)
+    expect(switchButton()?.getAttribute('aria-label')).toBe('switchViewer(current=viewer.text,name=First)')
+    fireEvent.click(switchButton()!)
+    await settle()
+    expect(shown()).toBe('first')
+    expect(switchButton()?.textContent).toBe('First')
+    h.controller.abort()
+  })
+
+  it('opens the viewer menu once a file offers more than three viewers', async () => {
+    const h = harness({ 1: page(1, ['held'], true) })
+    const viewer = (id: string, title: string): DocumentPreviewDefinition =>
+      ({ id, extensions: ['md'], title: () => title, loading: 'text-pages' })
+    const view = render(<TextPreview
+      {...h.props()}
+      useDocumentPreviews={selector => selector([
+        viewer('first', 'First'), viewer('second', 'Second'), viewer('third', 'Third'),
+        textBodyDefinition(() => 'viewer.text'),
+      ])}
+    />)
+    await settle()
+    expect(view.container.querySelector('[data-document-viewer-switch]')).toBeNull()
+    fireEvent.click(view.container.querySelector('[data-document-viewer-menu]')!)
+    expect(screen.getByRole('menuitem', { name: 'Third' })).toBeDefined()
+    expect(screen.getByRole('menuitem', { name: 'viewer.text' })).toBeDefined()
+    fireEvent.click(screen.getByRole('menuitem', { name: 'Third' }))
+    await settle()
+    expect(view.container.querySelector('[data-document-preview]')?.getAttribute('data-document-preview')).toBe('third')
     h.controller.abort()
   })
 })
