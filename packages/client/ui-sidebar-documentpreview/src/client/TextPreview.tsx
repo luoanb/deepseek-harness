@@ -49,6 +49,26 @@ import css from './TextPreview.module.css'
 export { linesOf, loadedPages, lastLineLoaded, scrollToLine } from './text/lines.ts'
 export type { LoadedPage } from './text/lines.ts'
 
+/**
+ * How many viewers one click may cycle through. A file offering this many or
+ * fewer switches on the click itself; a longer list opens the menu, where a
+ * choice costs the same two clicks.
+ */
+const CYCLE_VIEWERS_LIMIT = 3
+
+/**
+ * The viewer one click after the shown one.
+ * @param candidates - every viewer the file offers, in display order.
+ * @param selectedId - the viewer the tab shows.
+ * @returns the next viewer in that order, wrapping past the last, or nothing when the file offers none.
+ */
+function cycledViewer(
+  candidates: readonly DocumentPreviewDefinition[], selectedId: string | undefined,
+): DocumentPreviewDefinition | undefined {
+  const position = candidates.findIndex(candidate => candidate.id === selectedId)
+  return candidates[(position + 1) % candidates.length]
+}
+
 /** Private registration inputs; the framework binds each `hooks` source to its `use<Name>` hook. */
 export interface TextPreviewInjected extends TextInjected {
   readonly hooks: {
@@ -299,6 +319,7 @@ export function TextPreview({
   }
   const next = loadedThrough + 1
   const { name } = pathPartsOf(displayPath)
+  const nextViewer = cycledViewer(candidates, selected.id)
   const loadNext = (): void => {
     if (!canRead || current?.loading || current?.eof) return
     loadPage(tab.id, file, next, signal, meta.value?.version)
@@ -342,8 +363,27 @@ export function TextPreview({
         )}
       tools={(
         <>
-          {candidates.length > 1
-            && (
+          {candidates.length > 1 && (nextViewer !== undefined && candidates.length <= CYCLE_VIEWERS_LIMIT
+            ? (
+              // The label keeps naming the renderer on screen; the tooltip and
+              // the accessible name say which one the click selects.
+              <Tooltip
+                label={t('switchViewer', { current: selected.title(), name: nextViewer.title() })}
+                side="bottom"
+                delayMs={500}
+              >
+                <button
+                  type="button"
+                  className={clsx(css.tool, css.viewerTool)}
+                  aria-label={t('switchViewer', { current: selected.title(), name: nextViewer.title() })}
+                  data-document-viewer-switch
+                  onClick={() => { actions.selected(tab.id, nextViewer.id) }}
+                >
+                  {selected.title()}
+                </button>
+              </Tooltip>
+            )
+            : (
               <Menu
                 open={menuOpen}
                 anchor={(
@@ -359,7 +399,7 @@ export function TextPreview({
                 portal
                 dense
               />
-            )}
+            ))}
           {selected.wrap === true && (
             // The tooltip names the action while the stable aria name and
             // `aria-pressed` expose the control and its current state.
