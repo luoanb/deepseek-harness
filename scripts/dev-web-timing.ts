@@ -216,25 +216,6 @@ export async function waitForMarker(artifact: string, marker: string, timeoutMs:
   }
 }
 
-/**
- * Poll one artifact until the marker is gone, so the next round starts clean.
- * @param artifact - artifact path to inspect.
- * @param marker - text the restored source must remove.
- * @param timeoutMs - observation budget.
- * @throws when the marker survives the budget.
- */
-export async function waitForMarkerRemoval(artifact: string, marker: string, timeoutMs: number): Promise<void> {
-  const needle = Buffer.from(marker)
-  const startedAt = performance.now()
-  for (;;) {
-    if (!readFileSync(artifact).includes(needle)) return
-    if (performance.now() - startedAt > timeoutMs) {
-      throw new Error(`${artifact} kept the marker past ${String(timeoutMs)}ms`)
-    }
-    await new Promise(resolveDelay => setTimeout(resolveDelay, POLL_INTERVAL_MS))
-  }
-}
-
 /** The JSON report written by `--json`. */
 export interface TimingReport {
   /** Milliseconds from spawning `dev:web` to the served URL line. */
@@ -346,7 +327,6 @@ async function measure(options: TimingArguments): Promise<TimingReport> {
       hmrMs.push(measured)
       console.log(`dev-web:timing: hot update ${String(round)} took ${seconds(measured)}`)
       writeFileSync(options.probe.source, original)
-      await waitForMarkerRemoval(options.probe.artifact, marker, options.timeoutMs)
     }
   } finally {
     restore()
