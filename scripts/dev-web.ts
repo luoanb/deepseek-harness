@@ -62,6 +62,8 @@ import {
 import { pnpmInvocation } from './pnpm-invocation.ts'
 import { IMPLEMENTATIONS, compilerDisplayCommand, implementationArgs, resolveCommandCompiler } from './typescript-compiler.ts'
 import type { TypeScriptCompiler } from './typescript-compiler.ts'
+import { recordSideEffect } from './dx-record.ts'
+import type { DxPhase } from './dx-record.ts'
 
 const repoRoot = fileURLToPath(new URL('..', import.meta.url))
 
@@ -253,6 +255,7 @@ export async function watchClientPlugins(
   root: string,
   pluginDirs: readonly string[],
   pollInterval?: number,
+  onRebuild?: () => void,
 ): Promise<TsdownBundle[]> {
   let resolveInitialBuilds: (() => void) | undefined
   const initialBuilds = new Promise<void>((resolve) => { resolveInitialBuilds = resolve })
@@ -265,7 +268,10 @@ export async function watchClientPlugins(
     watch: true,
     // Workspace hooks override inline hooks; onSuccess runs after each package's build:done work.
     onSuccess: (options) => {
-      if (initialized.has(options)) return
+      if (initialized.has(options)) {
+        onRebuild?.()
+        return
+      }
       initialized.add(options)
       readiness.initializedBuilds += 1
       if (
@@ -414,6 +420,22 @@ if (isMain) {
     console.error('dev-web: usage: pnpm run dev:web [--skip-build] [--no-serve] [--poll[=ms]] [--isolate <entry-id>[:mode]]... [dsh web arguments]')
     process.exit(1)
   }
+  const sessionStartedAt = performance.now()
+  const phases: DxPhase[] = []
+  const rebuilds = { count: 0 }
+  // Recording is a side effect: a failed record never changes the session's own exit code.
+  const finish = (code: number): never => {
+    recordSideEffect(repoRoot, {
+      loop: 'dev',
+      durationMs: performance.now() - sessionStartedAt,
+      result: code === 0 || code === 130 ? 'success' : 'failure',
+      exitCode: code,
+      phases,
+      notes: [`client rebuilds: ${String(rebuilds.count)}`, `serve: ${String(options.serve)}`],
+      arguments: process.argv.slice(2),
+    })
+    process.exit(code)
+  }
   // Resolved once: the type stage starts this compiler, and the build stage inherits its name.
   const compiler = resolveCommandCompiler()
   const typeProgram = compilerDisplayCommand(compiler, `-b ${CLIENT_TYPE_PROGRAM}`)
@@ -440,11 +462,13 @@ if (isMain) {
   process.on('SIGINT', () => { requestShutdown(130, undefined) })
   process.on('SIGTERM', () => { requestShutdown(0, 'SIGTERM') })
 
+  const buildStartedAt = performance.now()
   const buildExit = options.skipBuild ? 0 : await runBuild()
-  if (shutdownRequested()) process.exit(await shutdown.promise)
+  if (!options.skipBuild) phases.push({ name: 'build', durationMs: performance.now() - buildStartedAt })
+  if (shutdownRequested()) finish(await shutdown.promise)
   if (buildExit !== 0) {
     console.error(`dev-web: pnpm run build:artifacts exited (code ${String(buildExit)})`)
-    process.exit(1)
+    finish(1)
   }
 
   const buildEnvironment = devWebBuildEnvironment(repoRoot, process.env)
@@ -461,11 +485,11 @@ if (isMain) {
   const libraryDirs = discoverLibraryDirs()
   if (pluginDirs.length === 0) {
     console.error('dev-web: no dsh.client (platform "web") packages found under packages/')
-    process.exit(1)
+    finish(1)
   }
   if (libraryDirs.length === 0) {
     console.error('dev-web: no client-preset library packages found under packages/ — the compile shell links their lib products, so an empty set means the discovery predicate is stale')
-    process.exit(1)
+    finish(1)
   }
 
   // No compiler has a polling interval flag, so `--poll` selects the fixed-interval
@@ -480,7 +504,7 @@ if (isMain) {
   // first build reads current lib bundles rather than whatever the last full
   // build left. Its own watch then covers later lib rewrites — those files are
   // in its module graph.
-  const bundles = await watchClientPlugins(repoRoot, [...pluginDirs, ...libraryDirs], options.pollInterval)
+  const bundles = await watchClientPlugins(repoRoot, [...pluginDirs, ...libraryDirs], options.pollInterval, () => { rebuilds.count += 1 })
   if (!shutdownRequested()) {
     // Through the shell's own `watch` script rather than vite's API: vite is not a
     // repository-root dependency, and the vite root is its working directory,
@@ -517,5 +541,5 @@ if (isMain) {
   const exitCode = await shutdown.promise
   await supervisor.stop({ signal: requested.signal, graceMs: STOP_GRACE_MS })
   for (const bundle of bundles) await bundle[Symbol.asyncDispose]()
-  process.exit(exitCode)
+  finish(exitCode)
 }

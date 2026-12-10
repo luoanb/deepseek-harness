@@ -46,6 +46,8 @@ import {
 } from './typescript-compiler.ts'
 import type { TypeScriptCompiler } from './typescript-compiler.ts'
 import { runAggregate } from './run-gates.ts'
+import { recordSideEffect } from './dx-record.ts'
+import type { DxPhase } from './dx-record.ts'
 import type { Gate } from './run-gates.ts'
 import { stagePublishedDshDocs } from './stage-dsh-docs.ts'
 
@@ -252,7 +254,22 @@ async function main(): Promise<number> {
   const environment = environmentOverlay(process.env, clientBuildProcessEnvironment(process.env, clientEnvironment))
   rmSync(resolve(root, CLIENT_BUILD_RECORD_PATH), { force: true })
   const gates = buildGates(root, scope, compiler, environment, serial)
-  const exitCode = await runAggregate(name, gates, workers(gates))
+  const phases: DxPhase[] = []
+  const startedAt = performance.now()
+  const exitCode = await runAggregate(name, gates, workers(gates), (result) => {
+    phases.push({ name: result.gate.label, durationMs: result.durationMs })
+  })
+  if (scope === 'complete' || scope === 'artifacts') {
+    recordSideEffect(root, {
+      loop: 'build',
+      durationMs: performance.now() - startedAt,
+      result: exitCode === 0 ? 'success' : 'failure',
+      exitCode,
+      phases,
+      notes: [`scope: ${scope}`],
+      arguments: process.argv.slice(2),
+    })
+  }
   if (exitCode !== 0) return exitCode
   if (stageDshDocs) {
     const started = performance.now()

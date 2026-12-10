@@ -223,7 +223,7 @@ Web 命令后面的参数会传给 `dsh web`，例如 `pnpm run dev:web --no-ope
 
 `pnpm run dev:web:timing` 用于测量这条循环，而不是留在其中编辑：它以原生文件事件启动 `dev:web --no-open`，先测从启动到 `dsh web: <url>` 就绪行的耗时，再测 `--rounds`（默认 3）次修改 `packages/client/ui-conversation/src/client/locales.ts` 中一个 locale 字面量、直到标记进入该包 `lib/client.js` 的耗时。`--skip-build` 复用产物树，`--json <path>` 保存数值，`--home <path>` 改为测量已有的 Harness home 而不是临时目录，`--probe-source`、`--probe-needle` 和 `--probe-artifact` 更换被测目标。它会还原源码（被强杀时除外），且不得与 `build`、`build:artifacts` 或另一个 `dev:web` 同时运行。
 
-`pnpm run timing <dev|verify|build|product>` 每次报告一条反馈回路，并带上底层命令已经报告的分段：`dev` 复用 `dev:web:timing`，`verify` 复用 `verify:changed`，`build` 复用 `build:artifacts` 及其 `run-gates` 门禁耗时，`product` 测量从启动 `dsh web` 到首个响应的耗时。它只输出耗时与退出状态，没有任何阈值判断数值是否可以接受；`--json <path>` 保存报告。
+`pnpm run dev:web`、`pnpm run verify:changed` 和 `pnpm run build:artifacts` 结束时各追加一条运行记录到 `.dsh-report/dx/runs-<YYYY-MM>.jsonl`，失败运行同样记录；设置 `DSH_DX_RECORD=0` 可关闭这个副作用。记录只保留耗时、结果，以及让两次运行可以比较的条件，例如版本库版本、工作区改动、编译器，以及是否已有 TypeScript 构建信息。`pnpm run dx:report [--loop <id>] [--since 7d]` 按回路输出各分段的次数、均值、样本标准差与极值，并按构建信息状态分组。两条命令都不判断数值是否可以接受。
 
 `pnpm dsh`、`start:web` 和 `dev:web` 以 `--heapsnapshot-near-heap-limit=1` 和 `--report-on-fatalerror` 启动源码启动器。进程耗尽 V8 堆时，会在堆接近上限时写入一个 `Heap.*.heapsnapshot`，并在中止时写入一份 `report.*.json` 诊断报告；两者都位于仓库根目录，并已被 Git 忽略。为数 GB 的堆写入快照会阻塞进程数十秒，需要堆之外的空闲内存，占用的磁盘空间与堆大小相当；可在 Chrome DevTools 的 Memory 面板中打开。两个文件都包含进程内存，其中有 `DEEPSEEK_API_KEY` 等凭据和会话内容，因此只应保存在可信机器上，不要附加到 Issue 或聊天中。
 
