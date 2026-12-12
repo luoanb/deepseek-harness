@@ -2,7 +2,7 @@
 
 [English](desktop-uninstall-cleanup.md) | 中文
 
-本指南介绍如何在 macOS 或 Windows 上卸载 DeepSeek Harness 桌面端。清理本地数据是可选操作。
+本指南介绍如何在 macOS、Windows 或 Linux 上卸载 DeepSeek Harness 桌面端。清理本地数据是可选操作。
 
 ## 1. 卸载应用
 
@@ -12,10 +12,11 @@
 
 - **macOS：** 在 Finder 的“应用程序”中删除应用。
 - **Windows：** 在 Windows 11 的“设置 → 应用 → 已安装的应用”，或“控制面板 → 程序 → 程序和功能”中卸载。
+- **Linux：** 用发行版的包管理器移除 `deepseek-harness` 包。
 
 ## 2. 清理本地数据
 
-此步骤为可选操作。如果需要清理本地数据，请选择下方对应平台的脚本，在 macOS 的终端或 Windows 的 PowerShell 中粘贴运行。
+此步骤为可选操作。如果需要清理本地数据，请选择下方对应平台的脚本，在 macOS 或 Linux 的终端、Windows 的 PowerShell 中粘贴运行。
 
 脚本会永久删除当前用户默认的 Harness 主目录及下方列出的 Desktop 数据路径，包括会话、凭据、设置、插件、缓存和与 CLI 共用的状态。如果配置了 `DSH_HOME`，删除前请单独检查该目录；脚本仍会删除默认的 `~/.dsh`。隔离的开发和测试数据目录不在此清理范围内。
 
@@ -37,6 +38,14 @@ rm -rf -- \
   "$HOME/Library/Caches/@deepseek-aidsh-desktop-updater" \
   "$(getconf DARWIN_USER_CACHE_DIR)/com.deepseek.dsh" \
   "$(getconf DARWIN_USER_CACHE_DIR)/com.deepseek.dsh.helper"
+'
+```
+
+```sh [Linux]
+sh -c '
+rm -rf -- \
+  "$HOME/.dsh" \
+  "$HOME/.config/@deepseek-ai/dsh-desktop"
 '
 ```
 

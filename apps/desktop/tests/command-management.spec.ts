@@ -20,6 +20,20 @@ it.each([en, zh])('shows installation, repair/removal and shadowed command locat
   expect(unknown.detail).toContain(messages.cliCommandSelectionUnknown)
 })
 
+it('presents the user-level Linux command location', () => {
+  const destination = '/home/owner/.local/bin/dsh'
+  const missing = presentCommandManagement({ managed: false, available: false, destination }, en, 'linux')
+  expect(missing.buttons).toEqual([en.cliCommandInstall, en.cancel])
+  expect(missing.detail).toContain(destination)
+  const installed = presentCommandManagement({ managed: true, available: true, destination, activeCommand: destination }, en, 'linux')
+  expect(installed.buttons).toEqual([en.cliCommandClose, en.cliCommandRepair, en.cliCommandRemove])
+  const shadowed = presentCommandManagement({
+    managed: true, available: true, destination, activeCommand: '/usr/bin/dsh',
+  }, en, 'linux')
+  expect(shadowed.type).toBe('warning')
+  expect(shadowed.detail).toContain(en.cliCommandShadowed)
+})
+
 it.each([
   ['darwin', 'en-US', en], ['darwin', 'zh-CN', zh],
   ['win32', 'en-US', en], ['win32', 'zh-CN', zh],
