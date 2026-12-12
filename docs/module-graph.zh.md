@@ -429,6 +429,11 @@ flowchart TD
     pkg_lsp_stdio["lsp-stdio"]
     pkg_tool_lsp["tool-lsp"]
   end
+  subgraph group_luoanb["packages/luoanb"]
+    pkg_client_ui_settings_loop_rules["client-ui-settings-loop-rules"]
+    pkg_loop_counts["loop-counts"]
+    pkg_loop_rules["loop-rules"]
+  end
   subgraph group_mcp["packages/mcp"]
     pkg_mcp_account["mcp-account"]
     pkg_mcp_client["mcp-client"]
@@ -758,6 +763,8 @@ flowchart TD
   pkg_lsp_stdio --> pkg_lsp
   pkg_lsp_stdio --> pkg_subprocess
   pkg_lsp_stdio --> pkg_timeout
+  pkg_loop_counts --> pkg_session
+  pkg_loop_counts --> pkg_session_projection
   pkg_session_data_persisted --> pkg_error
   pkg_session_data_persisted --> pkg_session
   pkg_session_data_persisted --> pkg_session_data
@@ -881,6 +888,10 @@ flowchart TD
   pkg_jobs --> pkg_error
   pkg_jobs --> pkg_session
   pkg_jobs --> pkg_workspace
+  pkg_loop_rules --> pkg_agent
+  pkg_loop_rules --> pkg_llm
+  pkg_loop_rules --> pkg_loop_counts
+  pkg_loop_rules --> pkg_session
   pkg_sandbox_policy --> pkg_agent
   pkg_sandbox_policy --> pkg_sandbox
   pkg_sandbox_policy --> pkg_session
@@ -1948,6 +1959,7 @@ flowchart TD
 | [`host-directory-picker-native`](../packages/host/directory-picker-native) | `host` | — |
 | [`host-open-in-app`](../packages/host/open-in-app) | `host` | — |
 | [`host-webserver`](../packages/host/webserver) | `host` | — |
+| [`client-ui-settings-loop-rules`](../packages/luoanb/ui-settings-loop-rules) | `luoanb` | — |
 | [`mcp-account`](../packages/mcp/mcp-account) | `mcp` | — |
 | [`message-quotes`](../packages/session/message-quotes) | `session` | — |
 | [`session-format`](../packages/session/session-format) | `session` | — |
@@ -2053,6 +2065,7 @@ flowchart TD
 | [`text-to-speech-deepseek`](../packages/experimental/text-to-speech-deepseek) | `experimental` | [`credentials`](../packages/credentials/credentials), [`deepseek-auth`](../packages/account/deepseek-auth), [`text-to-speech`](../packages/experimental/text-to-speech) |
 | [`action-cards`](../packages/interaction/action-cards) | `interaction` | [`llm`](../packages/llm/llm), [`session`](../packages/core/session), [`session-store`](../packages/core/session-store), [`typert-protocol`](../packages/typert/protocol) |
 | [`lsp-stdio`](../packages/lsp/lsp-stdio) | `lsp` | [`error`](../packages/util/error), [`fs`](../packages/fs/fs), [`llm`](../packages/llm/llm), [`lsp`](../packages/lsp/lsp), [`subprocess`](../packages/subprocess/subprocess), [`timeout`](../packages/util/timeout) |
+| [`loop-counts`](../packages/luoanb/loop-counts) | `luoanb` | [`session`](../packages/core/session), [`session-projection`](../packages/session/session-projection) |
 | [`session-data-persisted`](../packages/session/session-data-persisted) | `session` | [`error`](../packages/util/error), [`session`](../packages/core/session), [`session-data`](../packages/core/session-data), [`session-persistence`](../packages/session/session-persistence), [`session-store`](../packages/core/session-store) |
 | [`session-format-catalog`](../packages/session/session-format-catalog) | `session` | [`session`](../packages/core/session), [`session-store`](../packages/core/session-store) |
 | [`session-persistence-jsonl`](../packages/session/session-persistence-jsonl) | `session` | [`session`](../packages/core/session), [`session-persistence`](../packages/session/session-persistence), [`session-store`](../packages/core/session-store) |
@@ -2085,6 +2098,7 @@ flowchart TD
 | [`user-approval`](../packages/interaction/user-approval) | `interaction` | [`agent`](../packages/core/agent), [`llm`](../packages/llm/llm), [`scope`](../packages/core/scope), [`session`](../packages/core/session), [`session-projection`](../packages/session/session-projection), [`system-prompt`](../packages/core/system-prompt) |
 | [`user-questions`](../packages/interaction/user-questions) | `interaction` | [`agent`](../packages/core/agent), [`llm`](../packages/llm/llm), [`scope`](../packages/core/scope), [`session`](../packages/core/session), [`session-projection`](../packages/session/session-projection), [`typert-protocol`](../packages/typert/protocol) |
 | [`jobs`](../packages/jobs/jobs) | `jobs` | [`agent`](../packages/core/agent), [`error`](../packages/util/error), [`session`](../packages/core/session), [`workspace`](../packages/workspace/workspace) |
+| [`loop-rules`](../packages/luoanb/loop-rules) | `luoanb` | [`agent`](../packages/core/agent), [`llm`](../packages/llm/llm), [`loop-counts`](../packages/luoanb/loop-counts), [`session`](../packages/core/session) |
 | [`sandbox-policy`](../packages/sandbox/sandbox-policy) | `sandbox` | [`agent`](../packages/core/agent), [`sandbox`](../packages/sandbox/sandbox), [`session`](../packages/core/session), [`session-projection`](../packages/session/session-projection), [`system-prompt`](../packages/core/system-prompt) |
 | [`session-telemetry`](../packages/session/session-telemetry) | `session` | [`agent`](../packages/core/agent), [`session`](../packages/core/session) |
 | [`session-title`](../packages/session/session-title) | `session` | [`agent`](../packages/core/agent), [`llm`](../packages/llm/llm), [`session`](../packages/core/session), [`session-projection`](../packages/session/session-projection) |

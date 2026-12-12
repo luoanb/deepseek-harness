@@ -138,6 +138,7 @@ export const SERVICE_PAGE: Record<string, string> = {
   sessionReferenceResolver: 'session-reference.md',
   sessionProjectionCache: 'session-projection.md',
   sessionProjections: 'session-projection.md',
+  loopCounts: 'session-projection.md',
   workingDirectory: 'working-directory.md',
   worktrees: 'worktrees.md',
   environments: 'environment.md',
@@ -1413,6 +1414,7 @@ export const TYPE_LINK_EXEMPTIONS: Readonly<Record<string, string>> = {
   AgentTerminalRequest: 'Agent terminal allocation fields are owned by packages/api/terminal-controller/README.md',
   TerminalScreenRequest: 'Browser terminal screen reads are owned by packages/api/terminal-controller/README.md',
   TerminalScreenPage: 'Browser terminal screen reads are owned by packages/api/terminal-controller/README.md',
+  LoopCounts: 'host-side ladder counts are owned by packages/luoanb/loop-counts/README.md',
 }
 
 /** Repository data policy consumed by the Cordis catalog projector. */

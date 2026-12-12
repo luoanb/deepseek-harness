@@ -1,0 +1,25 @@
+# Bilingual-pair consistency record for README.md (docs/i18n/README.md): per heading
+# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# After editing either side, bring the other along and re-record with:
+#   pnpm run verify-translation-pairing --write packages/luoanb/README.md
+/:
+  en: 97685711c0f31311
+  zh: 9e94a47da6b44dbf
+/luoanb-local-additions:
+  en: 886e234d5d053382
+  zh: cf13f83728cf8c06
+/luoanb-local-additions/summary:
+  en: ad3571691e514315
+  zh: b7429a34f21928e1
+/luoanb-local-additions/table-of-contents:
+  en: 1eb35b015a6c423f
+  zh: a8a3dceee2c9e943
+/luoanb-local-additions/packages:
+  en: 469e7257df9cd7d2
+  zh: ad6e80690b2de2a2
+/luoanb-local-additions/related-documentation:
+  en: 2547ab035e463d29
+  zh: feea8125e002914e
+/luoanb-local-additions/related-documentation/dev-note:
+  en: e67f633dc6fe7773
+  zh: 9c6918ce849f6c93

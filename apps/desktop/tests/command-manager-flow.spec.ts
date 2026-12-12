@@ -37,6 +37,7 @@ async function fixture(options: {
   managed?: boolean
   shadowed?: boolean
   elevate?: boolean
+  unresolved?: boolean
   messages?: DesktopMessages
 } = {}) {
   const root = await mkdtemp(join(tmpdir(), 'dsh-command-dialog-'))
@@ -50,16 +51,17 @@ async function fixture(options: {
   if (process.platform === 'win32') await copyFile(process.execPath, node)
   else await symlink(process.execPath, node)
   await writeFile(join(worker, 'package.json'), '{"type":"module"}\n')
+  const executable = join(root, process.platform === 'win32' ? 'dsh.cmd' : 'dsh')
+  const selected = options.managed && !options.shadowed ? executable : join(root, 'other-dsh')
   const state = {
     fingerprint: 'a'.repeat(64), managed: options.managed ?? false, available: true, kind: options.managed ? 'symlink' : 'file',
-    destination: join(root, process.platform === 'win32' ? 'dsh.cmd' : 'dsh'),
-    directory: root, launcher: join(root, 'desktop-dsh'),
-    activeCommand: options.managed && !options.shadowed ? join(root, process.platform === 'win32' ? 'dsh.cmd' : 'dsh') : join(root, 'other-dsh'),
+    destination: executable, directory: root, launcher: join(root, 'desktop-dsh'),
+    ...options.unresolved === true ? {} : { activeCommand: selected },
   }
-  if (process.platform === 'darwin') {
+  if (process.platform !== 'win32') {
     const shell = join(root, 'lookup-shell')
     await writeFile(shell, '#!/bin/sh\nprintf "\\0DSH_COMMAND\\0"\ncat "$(dirname "$0")/selected-command"\nprintf "\\0"\n', { mode: 0o755 })
-    await writeFile(join(root, 'selected-command'), state.activeCommand + '\n')
+    await writeFile(join(root, 'selected-command'), (options.unresolved === true ? '' : selected) + '\n')
     external.shell = shell
   }
   await writeFile(join(worker, 'state.json'), JSON.stringify({ state, failure: options.failure, elevate: options.elevate }))
@@ -87,7 +89,7 @@ async function fixture(options: {
   })
   const calls = async (): Promise<Array<{ operation: string; expected?: string }>> =>
     (await readFile(join(worker, 'calls.jsonl'), 'utf8')).trim().split('\n').map(line => JSON.parse(line) as { operation: string; expected?: string })
-  return { manager, show, calls }
+  return { manager, show, calls, root }
 }
 
 it('requires confirmation before replacing an existing command', async () => {
@@ -141,6 +143,15 @@ it.skipIf(process.platform !== 'darwin')('returns without an error dialog when a
   expect(external.elevations).toBe(1)
   expect(f.show).toHaveBeenCalledTimes(2)
   expect(await f.calls()).toEqual([{ operation: 'inspect' }, { operation: 'install', expected: 'a'.repeat(64) }])
+})
+
+it.skipIf(process.platform === 'win32')('names the installation directory when the shell cannot resolve the command', async () => {
+  const f = await fixture({ unresolved: true })
+  f.show.mockResolvedValue({ response: 0, checkboxChecked: false })
+  await f.manager.show()
+  const expected = en.cliCommandPathMissing.replace('{path}', f.root)
+  expect(f.show.mock.calls.map(([options]) => options.detail)).toContainEqual(expect.stringContaining(expected))
+  expect(await f.calls()).toEqual([{ operation: 'inspect' }, { operation: 'install', expected: 'a'.repeat(64) }, { operation: 'inspect' }])
 })
 
 it('coalesces repeated menu clicks and keeps update preparation waiting for the active decision', async () => {

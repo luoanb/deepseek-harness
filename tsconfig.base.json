@@ -535,6 +535,9 @@
       "@deepseek-ai/dsh-ptc-runtime-node/configuration": ["./packages/ptc-runtime/ptc-runtime-node/src/configuration.ts"],
       "@deepseek-ai/dsh-message-feedback/types": ["./packages/feedback/message-feedback/src/types.ts"],
       "@deepseek-ai/dsh-webhook/types": ["./packages/experimental/webhook/src/types.ts"],
+      // Hand-written: the package name does not match its directory-derived alias.
+      "@deepseek-ai/dsh-client-ui-settings-loop-rules": ["./packages/luoanb/ui-settings-loop-rules/src"],
+      "@deepseek-ai/dsh-client-ui-settings-loop-rules/client": ["./packages/luoanb/ui-settings-loop-rules/src/client/index.ts"],
       // BEGIN generated package aliases — pnpm run gen-tsconfig-paths
       "@deepseek-ai/dsh-acp": ["./packages/acp/acp/src"],
       "@deepseek-ai/dsh-acp-app": ["./packages/bundle/acp-app/src"],
@@ -617,6 +620,8 @@
       "@deepseek-ai/dsh-llm-replay": ["./packages/test-support/llm-replay/src"],
       "@deepseek-ai/dsh-llm-retry": ["./packages/llm/llm-retry/src"],
       "@deepseek-ai/dsh-loader-smoke": ["./packages/test-support/loader-smoke/src"],
+      "@deepseek-ai/dsh-loop-counts": ["./packages/luoanb/loop-counts/src"],
+      "@deepseek-ai/dsh-loop-rules": ["./packages/luoanb/loop-rules/src"],
       "@deepseek-ai/dsh-lsp": ["./packages/lsp/lsp/src"],
       "@deepseek-ai/dsh-lsp-stdio": ["./packages/lsp/lsp-stdio/src"],
       "@deepseek-ai/dsh-mcp-account": ["./packages/mcp/mcp-account/src"],

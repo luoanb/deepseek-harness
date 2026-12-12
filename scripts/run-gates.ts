@@ -136,7 +136,12 @@ async function main(args: string[]): Promise<number> {
  * @param concurrencyDefault - worker count used when `DSH_GATE_CONCURRENCY` is unset.
  * @returns 1 when a blocking gate failed or was skipped, otherwise 0.
  */
-export async function runAggregate(name: string, gates: Gate[], concurrencyDefault: ConcurrencyDefault): Promise<number> {
+export async function runAggregate(
+  name: string,
+  gates: Gate[],
+  concurrencyDefault: ConcurrencyDefault,
+  onResult?: (result: GateResult) => void,
+): Promise<number> {
   const concurrencyOverride = process.env.DSH_GATE_CONCURRENCY
   const maxConcurrency = concurrencyFromEnv('DSH_GATE_CONCURRENCY', concurrencyDefault.workers)
   const concurrencySource = concurrencyOverride === undefined || concurrencyOverride === ''
@@ -146,7 +151,10 @@ export async function runAggregate(name: string, gates: Gate[], concurrencyDefau
   const startedAt = performance.now()
   console.log(`run-gates: ${name} running ${gates.length} gate(s) with ${maxConcurrency} worker(s) from ${concurrencySource}${failFast ? ', fail-fast after first blocking failure' : ''}.`)
 
-  const results = await runGates(gates, maxConcurrency, runGateWithRetry, printResult, cliGateOptions(failFast))
+  const results = await runGates(gates, maxConcurrency, runGateWithRetry, (result) => {
+    printResult(result)
+    onResult?.(result)
+  }, cliGateOptions(failFast))
   printSummary(results, performance.now() - startedAt)
   return results.some(result => result.gate.allowFailure !== true && (result.status === 'failed' || result.status === 'skipped'))
     ? 1

@@ -242,6 +242,32 @@ type ProjectionKeySelection =
 
 Generated from source by `scripts/gen-cordis-catalog.ts` (verified fresh by `pnpm run verify-cordis-catalog` in doc-sync; regenerate with `pnpm run gen-cordis-catalog`) — the language sides differ only in locale-specific paired document paths. Signature blocks use a `ts cordis-catalog` fence and keep the original source JSDoc; dispatch modes are defined in the [primer](../cordis-primer.md#dispatch-modes), and the framework-inherited `ctx` API lives in [cordis-api/inherited.md](../cordis-api/inherited.md).
 
+<a id="ctxloopcounts--loopcountsservice"></a>
+
+### `ctx.loopCounts` — `LoopCountsService`
+
+Read-only per-Session ladder counts, served from the projection registry.
+
+```ts cordis-catalog
+/**
+ * Read one Session's ladder counts.
+ * @param session - Session whose committed events are folded.
+ * @returns the five counts as of the latest committed event.
+ */
+stateOf(session: Session): LoopCounts
+
+/**
+ * Bind a synchronous reader for one Session.
+ * @param session - Session whose committed events each call folds.
+ * @returns a reader reflecting the committed events at the call.
+ */
+readerFor(session: Session): () => LoopCounts
+```
+
+Types: [Session](session.md)
+
+Source: [`packages/luoanb/loop-counts/src/index.ts`](../../packages/luoanb/loop-counts/src/index.ts)
+
 <a id="ctxsessionprojectioncache--sessionprojectioncache"></a>
 
 ### `ctx.sessionProjectionCache` — `SessionProjectionCache`

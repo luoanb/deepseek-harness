@@ -1,0 +1,55 @@
+# Bilingual-pair consistency record for README.md (docs/i18n/README.md): per heading
+# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# After editing either side, bring the other along and re-record with:
+#   pnpm run verify-translation-pairing --write packages/luoanb/loop-counts/README.md
+/:
+  en: 9c5b0c35bfe2b44e
+  zh: 544a99a605965471
+/deepseek-ai-dsh-loop-counts:
+  en: 1aff72143395dec3
+  zh: e354a2d93713ffac
+/deepseek-ai-dsh-loop-counts/summary:
+  en: 907efa9481755286
+  zh: ed3b993d75c01eb5
+/deepseek-ai-dsh-loop-counts/table-of-contents:
+  en: d152484eb41ac6b4
+  zh: 09388d293f9be9cb
+/deepseek-ai-dsh-loop-counts/use-this-package:
+  en: dc09d09bfb6172dd
+  zh: c6739362d784ddc9
+/deepseek-ai-dsh-loop-counts/use-this-package/when-to-choose-it:
+  en: 11a7a0b8b9ad95b1
+  zh: ef87c21ea4460073
+/deepseek-ai-dsh-loop-counts/use-this-package/what-the-counts-mean:
+  en: 82a303afb7ec93e7
+  zh: 01c49574d0d94123
+/deepseek-ai-dsh-loop-counts/use-this-package/read-the-counts-at-a-decision-boundary:
+  en: 36213d67b150b37c
+  zh: 03dad497d63bc443
+/deepseek-ai-dsh-loop-counts/understand-the-implementation:
+  en: ce7e776e9d516bdb
+  zh: 6f845a6030e371bc
+/deepseek-ai-dsh-loop-counts/understand-the-implementation/design-concept:
+  en: d979b0a6e575b4e2
+  zh: a579a787c8d780d1
+/deepseek-ai-dsh-loop-counts/understand-the-implementation/the-fold:
+  en: 4035a6c8934e2446
+  zh: b581362236546f7f
+/deepseek-ai-dsh-loop-counts/understand-the-implementation/source-map:
+  en: 9c283f9f136b92ab
+  zh: 82a65be040d9501b
+/deepseek-ai-dsh-loop-counts/further-exploration:
+  en: d8f34bc2c6cbdcc6
+  zh: 353d6e812b694b2d
+/deepseek-ai-dsh-loop-counts/model-experience:
+  en: 8082650684681fdb
+  zh: 704fec3bb465ba07
+/deepseek-ai-dsh-loop-counts/model-experience/kv-cache-effect:
+  en: f1386d8e38c344c8
+  zh: 35bf220746e7c04c
+/deepseek-ai-dsh-loop-counts/known-limitations-and-deferred-work:
+  en: a9bb8c996e730100
+  zh: a007edb046c0c32a
+/deepseek-ai-dsh-loop-counts/known-limitations-and-deferred-work/dev-note:
+  en: e67f633dc6fe7773
+  zh: 9c6918ce849f6c93

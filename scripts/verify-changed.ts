@@ -21,6 +21,8 @@ import { performance } from 'node:perf_hooks'
 import { parseArgs } from 'node:util'
 import { pnpmCommand } from './release/process.ts'
 import { implementationArgs, resolveCommandCompiler } from './typescript-compiler.ts'
+import { recordSideEffect } from './dx-record.ts'
+import type { DxPhase } from './dx-record.ts'
 
 /** One workspace package the diff touches. */
 export interface ChangedPackage {
@@ -235,18 +237,21 @@ export function printPlan(plan: VerificationPlan): void {
  * Run every step the plan lists, in order, and report each duration.
  * @param root - Repository root the steps run in.
  * @param plan - Plan produced by {@link planVerification}.
+ * @param onStep - receives each finished step with its duration.
  * @returns 0 when every step passed, otherwise the first failing step's exit status.
  */
-export function runPlan(root: string, plan: VerificationPlan): number {
+export function runPlan(root: string, plan: VerificationPlan, onStep?: (phase: DxPhase) => void): number {
   let status = 0
   const run = (label: string, command: string, args: readonly string[]): void => {
     const started = performance.now()
     console.log(`verify:changed: ${label} ...`)
     const result = spawnSync(command, [...args], { cwd: root, stdio: 'inherit' })
-    const seconds = ((performance.now() - started) / 1000).toFixed(1)
+    const durationMs = performance.now() - started
+    const seconds = (durationMs / 1000).toFixed(1)
     if (result.error !== undefined) throw result.error
     if (result.status !== 0 && status === 0) status = result.status ?? 1
     console.log(`verify:changed: ${label} ${result.status === 0 ? 'passed' : 'failed'} in ${seconds}s`)
+    onStep?.({ name: label, durationMs })
   }
 
   if (plan.projects.length > 0) {
@@ -282,6 +287,22 @@ if (import.meta.main) {
     console.log(`verify:changed: no working-tree changes against ${options.base}`)
   } else {
     printPlan(plan)
-    process.exitCode = options.planOnly ? 0 : runPlan(root, plan)
+    if (options.planOnly) {
+      process.exitCode = 0
+    } else {
+      const phases: DxPhase[] = []
+      const startedAt = performance.now()
+      const status = runPlan(root, plan, (phase) => { phases.push(phase) })
+      recordSideEffect(root, {
+        loop: 'verify',
+        durationMs: performance.now() - startedAt,
+        result: status === 0 ? 'success' : 'failure',
+        exitCode: status,
+        phases,
+        notes: [`changed files: ${String(plan.changedFiles.length)}`],
+        arguments: process.argv.slice(2),
+      })
+      process.exitCode = status
+    }
   }
 }

@@ -844,6 +844,13 @@ const SERVICE_ROLES: ServiceRole[] = [
     note: 'Domains register state-driven fold units; the eager drive keeps per-session watermark states and the Session controller serves baselines and pushes changed values.',
   },
   {
+    key: 'loopCounts',
+    pkg: 'loop-counts',
+    title: 'Loop ladder counts',
+    mode: 'service',
+    note: 'Folds turn, step, and tool-call boundaries into host-side per-Session counts that policy plugins read synchronously at loop boundaries; the unit declares no client view.',
+  },
+  {
     key: 'sessionProjectionCache',
     pkg: 'session-projection-cache',
     title: 'Persisted projection cache',

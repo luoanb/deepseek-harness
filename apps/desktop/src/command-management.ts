@@ -1,7 +1,7 @@
 /** Native command-management dialogs; only fixed installation locations reach the worker. */
 
 import { execFile } from 'node:child_process'
-import { isAbsolute, join, normalize, win32 } from 'node:path'
+import { dirname, isAbsolute, join, normalize, win32 } from 'node:path'
 import { userInfo } from 'node:os'
 import { promisify } from 'node:util'
 import type { MessageBoxOptions, MessageBoxReturnValue } from 'electron'
@@ -171,7 +171,7 @@ export class DesktopCommandManager {
 
   private async inspect(): Promise<CommandState> {
     const state = await this.worker('inspect')
-    if (process.platform !== 'darwin') return state
+    if (process.platform === 'win32') return state
     try {
       return { ...state, ...await shellCommand() }
     } catch {
@@ -213,10 +213,16 @@ export class DesktopCommandManager {
       if (this.options.isQuitting()) return
       const current = await this.inspect()
       const shadowed = current.activeCommand !== undefined && !sameCommand(current.activeCommand, current.destination, process.platform)
+      const unresolved = operation === 'install' && !current.selectionUnknown && current.activeCommand === undefined
+      const installedOutcome = unresolved
+        ? format(messages.cliCommandPathMissing, dirname(current.destination)) : messages.cliCommandNewTerminal
+      const keptOutcome = state.backup !== undefined && state.managed
+        ? messages.cliCommandPreviousRestored : messages.cliCommandOtherKept
       await this.options.show({
         type: shadowed && operation === 'install' ? 'warning' : 'info', title: messages.cliCommandTitle,
         message: operation === 'remove' ? messages.cliCommandRemoved : messages.cliCommandInstalled,
-        detail: [operation === 'install' ? messages.cliCommandNewTerminal : state.backup !== undefined && state.managed ? messages.cliCommandPreviousRestored : messages.cliCommandOtherKept,
+        detail: [
+          operation === 'install' ? installedOutcome : keptOutcome,
           ...shadowed && operation === 'install' && current.activeCommand !== undefined
             ? [format(messages.cliCommandSelected, current.activeCommand), messages.cliCommandShadowed] : [],
           ...current.selectionUnknown && operation === 'install' ? [messages.cliCommandSelectionUnknown] : [],

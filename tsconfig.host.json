@@ -510,6 +510,8 @@
     { "path": "./packages/session/session-projection" },
     { "path": "./packages/session/session-projection-cache" },
     { "path": "./packages/session/session-stats" },
+    { "path": "./packages/luoanb/loop-counts" },
+    { "path": "./packages/luoanb/loop-rules" },
     { "path": "./packages/session-query/session-query" },
     { "path": "./packages/session-query/session-query-sqlite" },
     { "path": "./packages/experimental/deepseek-chat-import/tsconfig.host.json" },
