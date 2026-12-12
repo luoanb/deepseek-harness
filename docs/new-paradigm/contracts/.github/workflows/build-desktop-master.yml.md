@@ -48,9 +48,9 @@
 - 输出语义：`prepare` 成功后并行执行被启用的平台 job；每个成功 job 把该平台安装包上传到 `master-build`。
 - 操作级错误：任一平台打包或上传失败时该 job 失败，工作流运行标记为失败。
 
-`workflow_dispatch(linux?: boolean, macos?: boolean, windows?: boolean) -> run`
+`workflow_dispatch(linux?: boolean, macos?: boolean, windows?: boolean, reuse-release?: boolean) -> run`
 
-- 输入条件：三个开关默认 `true`，关闭的开关跳过对应平台 job。
+- 输入条件：三个平台开关默认 `true`，关闭的开关跳过对应平台 job；`reuse-release` 默认 `false`，为 `true` 时跳过 `prepare` 并直接上传到现有预发布，用于单平台重试。
 - 输出语义：与 push 相同的构建与发布语义。
 - 操作级错误：三个开关全部关闭时只重建空预发布，不产生安装包。
 
@@ -58,6 +58,7 @@
 
 `WorkflowInputs`
 - `linux`、`macos`、`windows`：布尔，默认 `true`。
+- `reuseRelease`：布尔，默认 `false`；`true` 时保留现有预发布。
 
 `PublishTarget`
 - 固定 tag：`master-build`；
@@ -84,6 +85,7 @@
 
 - `prepare` 成功后才开始平台构建；`prepare` 失败时整次运行不发布任何附件。
 - 每个平台 job 在打包前先通过 `--check` 校验；校验失败时该平台不进入打包，且不发布该平台附件。
+- `reuse-release` 为 `true` 时不重建预发布；平台 job 在 `prepare` 成功后或按输入跳过 `prepare` 时继续，不因 `prepare` 跳过而连带跳过。
 - 同一时间只有一个 `build-desktop-master` 运行生效，新的 master 推送取消在途运行。
 - 每次运行的 `master-build` 附件只来自该次运行重建的预发布；旧版本附件不会残留。
 - 文档路径改动不触发构建；workflow 文件自身或 `apps/`、`packages/`、`scripts/` 等改动触发构建。

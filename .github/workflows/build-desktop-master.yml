@@ -32,6 +32,10 @@ on:
         description: Build the Windows x64 installer
         type: boolean
         default: true
+      reuse-release:
+        description: Keep the existing rolling release instead of recreating it; use when retrying one platform
+        type: boolean
+        default: false
 
 permissions:
   contents: write
@@ -52,6 +56,7 @@ env:
 jobs:
   prepare:
     name: Prepare rolling release
+    if: github.event_name == 'push' || !inputs.reuse-release
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     steps:
@@ -72,7 +77,10 @@ jobs:
   linux:
     name: Linux x64
     needs: prepare
-    if: github.event_name == 'push' || inputs.linux
+    if: >-
+      always()
+      && (github.event_name == 'push' || inputs.linux)
+      && (needs.prepare.result == 'success' || needs.prepare.result == 'skipped')
     runs-on: ubuntu-24.04
     timeout-minutes: 120
     steps:
@@ -113,7 +121,10 @@ jobs:
   macos:
     name: macOS arm64
     needs: prepare
-    if: github.event_name == 'push' || inputs.macos
+    if: >-
+      always()
+      && (github.event_name == 'push' || inputs.macos)
+      && (needs.prepare.result == 'success' || needs.prepare.result == 'skipped')
     runs-on: macos-15
     timeout-minutes: 180
     steps:
@@ -148,7 +159,10 @@ jobs:
   windows:
     name: Windows x64
     needs: prepare
-    if: github.event_name == 'push' || inputs.windows
+    if: >-
+      always()
+      && (github.event_name == 'push' || inputs.windows)
+      && (needs.prepare.result == 'success' || needs.prepare.result == 'skipped')
     runs-on: windows-2025
     timeout-minutes: 180
     defaults:
