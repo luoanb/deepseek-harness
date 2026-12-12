@@ -36,7 +36,7 @@ on:
         description: Build the Windows x64 installer
         type: boolean
         default: true
-      reuse-release:
+      reuse_release:
         description: Keep the existing rolling release instead of recreating it; use when retrying one platform
         type: boolean
         default: false
@@ -60,7 +60,7 @@ env:
 jobs:
   prepare:
     name: Prepare rolling release
-    if: github.event_name == 'push' || !inputs.reuse-release
+    if: github.event_name == 'push' || !inputs.reuse_release
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     steps:
