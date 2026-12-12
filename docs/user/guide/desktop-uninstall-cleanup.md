@@ -2,7 +2,7 @@
 
 English | [中文](desktop-uninstall-cleanup.zh.md)
 
-Use this guide to uninstall DeepSeek Harness Desktop on macOS or Windows. Local data cleanup is optional.
+Use this guide to uninstall DeepSeek Harness Desktop on macOS, Windows, or Linux. Local data cleanup is optional.
 
 ## 1. Uninstall the app
 
@@ -12,10 +12,11 @@ Quit DeepSeek Harness, then uninstall it using your platform's procedure:
 
 - **macOS:** Delete the app from Applications in Finder.
 - **Windows:** Uninstall it through Settings → Apps → Installed apps on Windows 11, or Control Panel → Programs → Programs and Features.
+- **Linux:** Remove the `deepseek-harness` package with your distribution's package manager.
 
 ## 2. Clean up local data
 
-This step is optional. If you want to clean up local data, select the script for your platform below, then paste and run it in Terminal on macOS or PowerShell on Windows.
+This step is optional. If you want to clean up local data, select the script for your platform below, then paste and run it in Terminal on macOS or Linux, or in PowerShell on Windows.
 
 The scripts permanently delete the current user's default Harness home and the Desktop data paths listed below, including sessions, credentials, settings, plugins, caches, and shared CLI state. If you configured `DSH_HOME`, inspect that directory separately before deleting it; the scripts still delete the default `~/.dsh`. Isolated development and test data directories are outside this cleanup scope.
 
@@ -37,6 +38,14 @@ rm -rf -- \
   "$HOME/Library/Caches/@deepseek-aidsh-desktop-updater" \
   "$(getconf DARWIN_USER_CACHE_DIR)/com.deepseek.dsh" \
   "$(getconf DARWIN_USER_CACHE_DIR)/com.deepseek.dsh.helper"
+'
+```
+
+```sh [Linux]
+sh -c '
+rm -rf -- \
+  "$HOME/.dsh" \
+  "$HOME/.config/@deepseek-ai/dsh-desktop"
 '
 ```
 

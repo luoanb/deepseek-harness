@@ -12,7 +12,20 @@ import { withFileLock, writeFileAtomic } from '@deepseek-ai/dsh-atomic-write'
 export interface FileCommandInstallation {
   readonly destination: string
   readonly launcher: string
-  readonly linkHelper: string
+  /** macOS-only helper that links an entry atomically; other platforms use `link`. */
+  readonly linkHelper?: string
+}
+
+/**
+ * Choose the fixed command location this Desktop manages on a platform.
+ * @param platform - Operating system of the command-management worker.
+ * @param home - Absolute home directory of the installing user.
+ * @returns Absolute command path owned by this Desktop.
+ */
+export function commandDestination(platform: NodeJS.Platform, home: string): string {
+  if (platform === 'darwin') return '/usr/local/bin/dsh'
+  if (platform === 'linux') return join(home, '.local', 'bin', 'dsh')
+  throw new CommandInstallationError('EUNSUPPORTED', 'Command installation is supported on macOS and Linux.')
 }
 
 type Entry = { readonly kind: 'symlink'; readonly fingerprint: string; readonly target: string }
@@ -158,8 +171,9 @@ async function restoreEntry(options: FileCommandInstallation, source: string, de
 
 async function linkEntry(options: FileCommandInstallation, source: string, destination: string): Promise<void> {
   // macOS Node link() follows symlinks; linkat preserves their identity and refuses occupied destinations.
-  if (process.platform === 'darwin') await promisify(execFile)(options.linkHelper, [source, destination])
-  else await link(source, destination)
+  if (process.platform !== 'darwin') { await link(source, destination); return }
+  if (options.linkHelper === undefined) throw new CommandInstallationError('EINVAL', 'The macOS command link helper is unavailable.')
+  await promisify(execFile)(options.linkHelper, [source, destination])
 }
 
 async function withdraw(options: FileCommandInstallation, destination: string, expected: Entry): Promise<string | undefined> {

@@ -4,7 +4,7 @@ import { chmod, lstat, mkdir, mkdtemp, readFile, readdir, readlink, rm, symlink,
 import { join } from 'node:path'
 import { tmpdir } from 'node:os'
 import { afterAll, beforeAll, describe, expect, it, onTestFinished, vi } from 'vitest'
-import { inspectFileCommand, installFileCommand, removeFileCommand } from '../src/command-installation.ts'
+import { commandDestination, inspectFileCommand, installFileCommand, removeFileCommand } from '../src/command-installation.ts'
 import { prepareCommandLink } from '../scripts/prepare-command-link.ts'
 
 const barrier = vi.hoisted(() => ({
@@ -267,5 +267,17 @@ describe.skipIf(process.platform === 'win32')('macOS command entry ownership', (
     expect(results.filter(result => result.status === 'fulfilled')).toHaveLength(1)
     expect(results.filter(result => result.status === 'rejected')).toHaveLength(1)
     expect((await inspectFileCommand(f.options)).managed).toBe(true)
+  })
+})
+
+describe('command destinations', () => {
+  it('maps each supported platform to the location this Desktop manages', () => {
+    expect(commandDestination('darwin', '/Users/owner')).toBe('/usr/local/bin/dsh')
+    expect(commandDestination('linux', '/home/owner')).toBe(join('/home/owner', '.local', 'bin', 'dsh'))
+  })
+
+  it('rejects a platform without command installation', () => {
+    expect(() => commandDestination('freebsd', '/home/owner'))
+      .toThrow('Command installation is supported on macOS and Linux.')
   })
 })
