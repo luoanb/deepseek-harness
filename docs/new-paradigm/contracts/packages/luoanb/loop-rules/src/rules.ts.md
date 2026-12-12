@@ -12,7 +12,7 @@
 >
 > 下位产物：实现代码与 `tests/` 下的规则求值测试
 >
-> 变更依据：[`ITR-20261212-001-阶梯计数规则注入`](../../../../../iterations/ITR-20261212-001-阶梯计数规则注入.md) · [`BIN-20261212-001-阶梯计数规则注入`](../../../../../inputs/BIN-20261212-001-阶梯计数规则注入.md) 输入 001–005
+> 变更依据：[`ITR-20261212-001-阶梯计数规则注入`](../../../../../iterations/ITR-20261212-001-阶梯计数规则注入.md) · [`ITR-20261212-004-工具计数按轮`](../../../../../iterations/ITR-20261212-004-工具计数按轮.md) · [`BIN-20261212-001-阶梯计数规则注入`](../../../../../inputs/BIN-20261212-001-阶梯计数规则注入.md) 输入 001–005 · [`BIN-20261212-005-工具计数按轮`](../../../../../inputs/BIN-20261212-005-工具计数按轮.md) 输入 001–002
 
 ## 文件定位
 
@@ -47,7 +47,7 @@
 
 - 输入条件：`rules` 省略时为空表；`maxInjectionChars` 省略时为 4096。调用方传入的是普通数组，而不是运行期的可改快照持有者。
 - 输出语义：返回校验后的规则表与限额；规则顺序与配置一致，`enabled` 缺省为真。
-- 操作级错误：`TypeError`，消息以 `loop-rules:` 开头并指出具体规则；触发条件包括：规则 id 为空或重复、`when` 为空、文本为空、比较条件缺少整数 `value`、周期条件的 `divisor` 不是正整数或 `remainder` 不在 `[0, divisor)` 内、`maxInjectionChars` 不是不小于最小可渲染长度的安全整数。
+- 操作级错误：`TypeError`，消息以 `loop-rules:` 开头并指出具体规则；触发条件包括：规则 id 为空或重复、`when` 为空、文本为空、条件字段不在 `RuleField` 集合内、比较条件缺少整数 `value`、周期条件的 `divisor` 不是正整数或 `remainder` 不在 `[0, divisor)` 内、`maxInjectionChars` 不是不小于最小可渲染长度的安全整数。
 
 `matches(condition: RuleCondition, values: RuleValues) -> boolean`
 
@@ -65,11 +65,11 @@
 
 ## 公共类型
 
-`RuleField`：`turn`、`step`、`toolCalls`、`toolResults`。
+`RuleField`：`turn`、`step`、`toolCalls`。
 
 `RuleCondition`
 
-- `field`：上面四个字段之一。
+- `field`：上面三个字段之一。
 - `op`：`eq`、`neq`、`gt`、`gte`、`lt`、`lte`、`every`。
 - `value`：比较条件的目标值，必须是安全整数。
 - `divisor`：周期条件的除数，必须是正整数。
@@ -83,7 +83,7 @@
 
 `RulesInput`：校验入口接收的普通配置，`rules` 为只读数组。
 
-`RuleValues`：`turn`、`step`、`toolCalls`、`toolResults`，均为非负整数。
+`RuleValues`：`turn`、`step`、`toolCalls`，均为非负整数；`toolCalls` 为当前轮内已记录的工具调用数。
 
 `ResolvedConfig`：`rules` 与 `maxInjectionChars`。
 

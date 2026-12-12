@@ -133,3 +133,58 @@ describe('save', () => {
     expect(state().saving).toBe(false)
   })
 })
+
+describe('transfer', () => {
+  /** One rule as the exchange document carries it. */
+  const exchanged = (id: string, text = 'imported') => ({
+    id, enabled: true, when: [{ field: 'step', op: 'eq', value: 3 }], text,
+  })
+  const document = (rules: unknown[], version = 1) => JSON.stringify({ kind: 'dsh-loop-rules', version, rules })
+
+  it('serializes only the selected indexes in authored order', async () => {
+    const { controller } = await loaded([
+      { id: 'a', enabled: true, when: [{ field: 'step', op: 'eq', value: 1 }], text: 'A' },
+      { id: 'b', enabled: true, when: [{ field: 'step', op: 'eq', value: 2 }], text: 'B' },
+      { id: 'c', enabled: true, when: [{ field: 'step', op: 'eq', value: 3 }], text: 'C' },
+    ])
+    const exported = JSON.parse(controller.inject().exportText([2, 0, 2, 9])) as {
+      kind: string
+      version: number
+      rules: Array<{ id: string }>
+    }
+    expect(exported.kind).toBe('dsh-loop-rules')
+    expect(exported.version).toBe(1)
+    expect(exported.rules.map(rule => rule.id)).toEqual(['a', 'c'])
+  })
+
+  it('stages an overwrite import and marks the table dirty', async () => {
+    const { controller, state } = await loaded([{ id: 'old', enabled: true, when: [{ field: 'step', op: 'eq', value: 1 }], text: 'old' }])
+    const outcome = controller.inject().importRules(document([exchanged('new', 'fresh')]), 'overwrite')
+    expect(outcome).toEqual({ ok: true, count: 1, renamed: 0 })
+    expect(state().rules.map(rule => rule.id)).toEqual(['new'])
+    expect(state().rules[0]?.text).toBe('fresh')
+    expect(state().selected).toBe(0)
+    expect(state().dirty).toBe(true)
+    expect(state().saved).toBe(false)
+  })
+
+  it('appends and reports renamed ids', async () => {
+    const { controller, state } = await loaded([{ id: 'opening', enabled: true, when: [{ field: 'step', op: 'eq', value: 1 }], text: 'keep' }])
+    const outcome = controller.inject().importRules(document([exchanged('opening')]), 'append')
+    expect(outcome).toEqual({ ok: true, count: 1, renamed: 1 })
+    expect(state().rules.map(rule => rule.id)).toEqual(['opening', 'opening-2'])
+    expect(state().rules[0]?.text).toBe('keep')
+    expect(state().selected).toBe(1)
+  })
+
+  it('leaves the staged table untouched when the document is invalid', async () => {
+    const { controller, state } = await loaded([{ id: 'a', enabled: true, when: [{ field: 'step', op: 'eq', value: 1 }], text: 'A' }])
+    const before = state().rules
+    const outcome = controller.inject().importRules('{"kind":"other"}', 'overwrite')
+    expect(outcome.ok).toBe(false)
+    expect(state().rules).toBe(before)
+    expect(state().rules.map(rule => rule.id)).toEqual(['a'])
+    expect(state().dirty).toBe(false)
+    expect(state().error).toBeNull()
+  })
+})

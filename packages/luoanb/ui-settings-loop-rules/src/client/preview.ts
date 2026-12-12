@@ -28,12 +28,10 @@ export interface TrialCounts {
   step: number
   /** Recorded tool calls. */
   toolCalls: number
-  /** Recorded tool results. */
-  toolResults: number
 }
 
 /** First step of the first turn: the snapshot an authored rule most often targets. */
-export const DEFAULT_TRIAL: TrialCounts = { turn: 1, step: 1, toolCalls: 0, toolResults: 0 }
+export const DEFAULT_TRIAL: TrialCounts = { turn: 1, step: 1, toolCalls: 0 }
 
 /** Where one rule stands in the trial: not runnable, disabled, or decided. */
 export type RuleVerdict = 'incomplete' | 'disabled' | 'match' | 'miss'

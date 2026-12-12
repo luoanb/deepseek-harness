@@ -16,7 +16,7 @@ import {
 } from '../src/rules.ts'
 import type { ResolvedRule, RuleCondition, RuleValues } from '../src/rules.ts'
 
-const VALUES: RuleValues = { turn: 2, step: 3, toolCalls: 20, toolResults: 4 }
+const VALUES: RuleValues = { turn: 2, step: 3, toolCalls: 20 }
 
 function rule(id: string, when: RuleCondition[], text = id): ResolvedRule {
   const resolved = resolveConfig({ rules: [{ id, when, text }] })
@@ -61,6 +61,19 @@ describe('config resolution', () => {
       .toThrow(/has empty text/)
     expect(() => resolveConfig({ rules: [{ id: 'a', when: [], text: 'x' }] }))
       .toThrow(/needs at least one condition/)
+  })
+
+  it('rejects a condition field the rule model no longer exposes', () => {
+    expect(() => resolveConfig({
+      rules: [{
+        id: 'a',
+        when: [{
+          // @ts-expect-error -- legacy settings can still carry the removed field.
+          field: 'toolResults', op: 'gte', value: 1,
+        }],
+        text: 'x',
+      }],
+    })).toThrow(/unknown field "toolResults"/)
   })
 
   it('rejects a comparison without an integer target', () => {

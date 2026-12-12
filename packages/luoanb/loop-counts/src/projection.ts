@@ -17,7 +17,9 @@
  * dispatching. `toolResults` counts recorded `tool/result` events, including
  * the synthetic results a failed step writes for unanswered calls, so it can
  * exceed `toolCalls`; the two fields measure recorded events, not dispatched
- * executions.
+ * executions. `toolCallsInTurn` is the same `tool/call` count scoped to the
+ * open turn: `turn/start` resets it, so a policy can budget the current turn
+ * without subtracting cumulative values.
  *
  * @module @deepseek-ai/dsh-loop-counts/projection
  */
@@ -37,6 +39,8 @@ export interface LoopCounts {
   readonly toolCalls: number
   /** Recorded `tool/result` events. */
   readonly toolResults: number
+  /** Recorded `tool/call` events since the latest `turn/start`. */
+  readonly toolCallsInTurn: number
 }
 
 /**
@@ -59,6 +63,7 @@ const loopCountsStateSchema = z.object({
   steps: z.number().int().nonnegative(),
   toolCalls: z.number().int().nonnegative(),
   toolResults: z.number().int().nonnegative(),
+  toolCallsInTurn: z.number().int().nonnegative(),
   lastProductiveTurn: z.number().int().nonnegative().nullable(),
 }).strict()
 
@@ -74,13 +79,14 @@ export function loopCountsView(state: LoopCountsState): LoopCounts {
     steps: state.steps,
     toolCalls: state.toolCalls,
     toolResults: state.toolResults,
+    toolCallsInTurn: state.toolCallsInTurn,
   }
 }
 
 /** The `loopCounts` unit registered on `ctx.sessionProjections` (exported for the unit spec). */
 export const loopCountsProjectionDefinition = {
   key: 'loopCounts',
-  stateVersion: 1,
+  stateVersion: 2,
   stateSchema: loopCountsStateSchema,
   init: () => ({
     turnStarts: 0,
@@ -88,13 +94,14 @@ export const loopCountsProjectionDefinition = {
     steps: 0,
     toolCalls: 0,
     toolResults: 0,
+    toolCallsInTurn: 0,
     lastProductiveTurn: null,
   }),
   apply: (state, event) => {
     // Every uninteresting event returns the same reference (Object.is gates the change feed).
     switch (event.type) {
       case 'turn/start':
-        return { ...state, turnStarts: state.turnStarts + 1 }
+        return { ...state, turnStarts: state.turnStarts + 1, toolCallsInTurn: 0 }
       case 'step/start':
         return {
           ...state,
@@ -105,7 +112,7 @@ export const loopCountsProjectionDefinition = {
           lastProductiveTurn: event.data.turn,
         }
       case 'tool/call':
-        return { ...state, toolCalls: state.toolCalls + 1 }
+        return { ...state, toolCalls: state.toolCalls + 1, toolCallsInTurn: state.toolCallsInTurn + 1 }
       case 'tool/result':
         return { ...state, toolResults: state.toolResults + 1 }
       default:

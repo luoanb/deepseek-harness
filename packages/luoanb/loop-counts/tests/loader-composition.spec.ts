@@ -87,7 +87,7 @@ describe('real Loader composition', () => {
     session.append('step/start', { turn: 1, step: 1 })
     session.append('turn/end', { turn: 1, reason: { kind: 'completed' } })
     expect(loaded.loopCounts.stateOf(session)).toEqual({
-      turnStarts: 1, productiveTurns: 1, steps: 1, toolCalls: 0, toolResults: 0,
+      turnStarts: 1, productiveTurns: 1, steps: 1, toolCalls: 0, toolResults: 0, toolCallsInTurn: 0,
     })
   })
 })

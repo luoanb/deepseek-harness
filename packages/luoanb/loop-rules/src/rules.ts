@@ -14,7 +14,7 @@ import z from '@deepseek-ai/schemastery'
 import type { Volatile } from '@deepseek-ai/cordis'
 
 /** Positions and totals a rule condition may read. */
-export const RULE_FIELDS = ['turn', 'step', 'toolCalls', 'toolResults'] as const
+export const RULE_FIELDS = ['turn', 'step', 'toolCalls'] as const
 
 /** One readable field of {@link RuleValues}. */
 export type RuleField = (typeof RULE_FIELDS)[number]
@@ -80,7 +80,6 @@ export interface RuleValues {
   turn: number
   step: number
   toolCalls: number
-  toolResults: number
 }
 
 /** A condition after validation, with the operands its operator requires. */
@@ -151,6 +150,9 @@ function requiredInteger(value: number | undefined, label: string): number {
  */
 function resolveCondition(ruleId: string, condition: RuleCondition): ResolvedCondition {
   const at = `loop-rules: rule ${JSON.stringify(ruleId)}`
+  if (!RULE_FIELDS.some(field => field === condition.field)) {
+    throw new TypeError(`${at} has unknown field ${JSON.stringify(condition.field)}`)
+  }
   if (condition.op === 'every') {
     const divisor = requiredInteger(condition.divisor, `${at} divisor`)
     if (divisor <= 0) throw new TypeError(`${at} divisor must be positive`)

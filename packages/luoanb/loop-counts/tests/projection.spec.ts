@@ -22,7 +22,7 @@ import type { LoopCounts } from '@deepseek-ai/dsh-loop-counts'
 import { createLiveSession } from '@deepseek-ai/dsh-agent-loop-testkit'
 
 const ZERO: LoopCounts = {
-  turnStarts: 0, productiveTurns: 0, steps: 0, toolCalls: 0, toolResults: 0,
+  turnStarts: 0, productiveTurns: 0, steps: 0, toolCalls: 0, toolResults: 0, toolCallsInTurn: 0,
 }
 
 async function harness(withPlugin: boolean): Promise<{ ctx: Context; session: Session }> {
@@ -72,6 +72,26 @@ describe('loopCounts projection unit (registry drive)', () => {
       steps: 3,
       toolCalls: 1,
       toolResults: 1,
+      // The only tool call happened in turn 1; turn 2 restarted the in-turn count.
+      toolCallsInTurn: 0,
+    })
+  })
+
+  it('restarts the in-turn tool count at every turn boundary', async () => {
+    const { ctx, session } = await harness(true)
+    session.append('turn/start', { turn: 1 })
+    session.append('step/start', { turn: 1, step: 1 })
+    appendToolCall(session, 1, 1, 'call-1')
+    appendToolCall(session, 1, 1, 'call-2')
+    session.append('turn/end', { turn: 1, reason: { kind: 'completed' } })
+    session.append('turn/start', { turn: 2 })
+    session.append('step/start', { turn: 2, step: 1 })
+    expect(ctx.loopCounts.stateOf(session)).toEqual({
+      ...ZERO, turnStarts: 2, productiveTurns: 2, steps: 2, toolCalls: 2, toolResults: 2, toolCallsInTurn: 0,
+    })
+    appendToolCall(session, 2, 1, 'call-3')
+    expect(ctx.loopCounts.stateOf(session)).toEqual({
+      ...ZERO, turnStarts: 2, productiveTurns: 2, steps: 2, toolCalls: 3, toolResults: 3, toolCallsInTurn: 1,
     })
   })
 
@@ -139,7 +159,7 @@ describe('loopCounts projection unit (registry drive)', () => {
     )
     expect(restored.checkpoint.loopCounts?.ver).toBe(loopCountsProjectionDefinition.stateVersion)
     expect(restored.checkpoint.loopCounts?.val).toEqual({
-      turnStarts: 1, productiveTurns: 1, steps: 2, toolCalls: 1, toolResults: 1, lastProductiveTurn: 1,
+      turnStarts: 1, productiveTurns: 1, steps: 2, toolCalls: 1, toolResults: 1, toolCallsInTurn: 1, lastProductiveTurn: 1,
     })
   })
 

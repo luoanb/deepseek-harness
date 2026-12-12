@@ -8,14 +8,16 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import type {} from '@deepseek-ai/dsh-client-ui-plugin-manager/client'
 import {
-  Button, IconChevronDownOutlineRegular, IconChevronLeftOutlineRegular, IconChevronUpOutlineRegular,
-  IconCloseOutlineRegular, IconPlusOutlineRegular, Modal, SettingsForm, Switch, Tag, Tooltip, type TagTone,
+  Button, Checkbox, IconChevronDownOutlineRegular, IconChevronLeftOutlineRegular, IconChevronUpOutlineRegular,
+  IconCloseOutlineRegular, IconDownloadOutlineRegular, IconPlusOutlineRegular, IconUploadOutlineRegular,
+  Modal, SettingsForm, Switch, Tag, Tooltip, writeClipboard, type TagTone,
 } from '@deepseek-ai/dsh-client-ui-primitives/client'
 import type { InjectFace, PropsLocale, PropsRuntime } from '@deepseek-ai/dsh-client-ui-slots/client'
 import { RULE_FIELDS, summarizeRule, type ConditionDraft, type DraftErrorCode, type RuleDraft, type RuleField, type RuleOp } from './drafts.ts'
 import { preview, verdicts, type RuleVerdict } from './preview.ts'
 import type { LoopRulesCardFace, LoopRulesState } from './controller.ts'
 import type { LoopRulesLocaleKey } from './locales.ts'
+import type { ImportMode, TransferIssue } from './transfer.ts'
 import styles from './LoopRulesCard.module.css'
 
 /** Props the renderer binds for the loop-rules page. */
@@ -58,7 +60,6 @@ const FIELD_LABELS: Record<RuleField, LoopRulesLocaleKey> = {
   turn: 'trialTurn',
   step: 'trialStep',
   toolCalls: 'trialToolCalls',
-  toolResults: 'trialToolResults',
 }
 
 /** One starter template: a label, the fragment it inserts, and its condition. */
@@ -108,6 +109,14 @@ export function LoopRulesCard(props: LoopRulesCardProps) {
   const state = props.useLoopRulesCard(snapshot => snapshot)
   const [pendingDelete, setPendingDelete] = useState<number | null>(null)
   const [pane, setPane] = useState<'list' | 'editor'>('list')
+  const [exportOpen, setExportOpen] = useState(false)
+  const [exportPicked, setExportPicked] = useState<boolean[]>([])
+  const [copyState, setCopyState] = useState<'idle' | 'copied' | 'failed'>('idle')
+  const [importOpen, setImportOpen] = useState(false)
+  const [importText, setImportText] = useState('')
+  const [importMode, setImportMode] = useState<ImportMode>('append')
+  const [importIssues, setImportIssues] = useState<TransferIssue[]>([])
+  const [notice, setNotice] = useState<string | null>(null)
   const idInput = useRef<HTMLInputElement>(null)
   const seenFocus = useRef(0)
 
@@ -158,78 +167,143 @@ export function LoopRulesCard(props: LoopRulesCardProps) {
   }, [pendingDelete, props, state.rules.length])
   const backToList = useCallback((): void => { setPane('list') }, [])
   const hiddenOnNarrow = (target: 'list' | 'editor'): string => pane === target ? '' : (styles.narrowHidden ?? '')
+  const exportable = state.issues.every(code => code === null)
+  const openExport = useCallback((): void => {
+    setExportPicked(state.rules.map(() => true))
+    setCopyState('idle')
+    setExportOpen(true)
+  }, [state.rules])
+  const closeExport = useCallback((): void => { setExportOpen(false) }, [])
+  const pickedIndexes = exportPicked.flatMap((on, index) => on ? [index] : [])
+  const exported = exportOpen ? props.exportText(pickedIndexes) : ''
+  const toggleExport = useCallback((index: number, next: boolean): void => {
+    setExportPicked(current => current.map((on, at) => at === index ? next : on))
+    setCopyState('idle')
+  }, [])
+  const toggleAllExport = useCallback((next: boolean): void => {
+    setExportPicked(current => current.map(() => next))
+    setCopyState('idle')
+  }, [])
+  const copyExport = useCallback((): void => {
+    void writeClipboard(exported).then((ok) => { setCopyState(ok ? 'copied' : 'failed') })
+  }, [exported])
+  const openImport = useCallback((): void => {
+    setImportText('')
+    setImportMode(state.rules.length === 0 ? 'overwrite' : 'append')
+    setImportIssues([])
+    setImportOpen(true)
+  }, [state.rules.length])
+  const closeImport = useCallback((): void => { setImportOpen(false) }, [])
+  const submitImport = useCallback((): void => {
+    const outcome = props.importRules(importText, importMode)
+    if (!outcome.ok) {
+      setImportIssues(outcome.issues)
+      return
+    }
+    setImportOpen(false)
+    setPane('editor')
+    setNotice(outcome.renamed > 0
+      ? t('importedRenamed', { count: outcome.count, renamed: outcome.renamed })
+      : t('imported', { count: outcome.count }))
+  }, [importMode, importText, props, t])
+  const save = useCallback((): void => { setNotice(null); props.save() }, [props])
+  const discard = useCallback((): void => { setNotice(null); props.discard() }, [props])
+  const allPicked = state.rules.length > 0 && state.rules.every((_rule, index) => exportPicked[index] === true)
+  const somePicked = state.rules.some((_rule, index) => exportPicked[index] === true)
 
   return (
     <SettingsForm
       labels={labels}
       state={{ available: true, writable: state.writable, dirty: state.dirty, invalid: false, saving: state.saving, failed: false }}
-      onSave={props.save}
-      onDiscard={props.discard}
+      onSave={save}
+      onDiscard={discard}
     >
       <div className={styles.page}>
         {state.rules.length === 0
-          ? <EmptyState t={t} onTemplate={pickTemplate} onBlank={addBlank} />
+          ? (
+            <EmptyState
+              t={t}
+              onTemplate={pickTemplate}
+              onBlank={addBlank}
+              onImport={openImport}
+              importEnabled={state.writable && !state.saving}
+            />
+          )
           : (
-            <div className={styles.grid}>
-              <section className={`${styles.listPane} ${hiddenOnNarrow('list')}`} aria-labelledby="loop-rules-list-title">
-                <header className={styles.paneHead}>
-                  <h4 id="loop-rules-list-title" className={styles.paneTitle}>{t('listTitle')}</h4>
-                  <span className={styles.count}>{state.rules.length}</span>
-                  <Button size="sm" variant="outline" icon={<IconPlusOutlineRegular />} onClick={addBlank}>
-                    {t('add')}
-                  </Button>
-                </header>
-                <ul className={styles.list}>
-                  {state.rules.map((rule, index) => (
-                    <RuleRow
-                      key={`${rule.id}-${String(index)}`}
-                      t={t}
-                      rule={rule}
-                      index={index}
-                      verdict={rowVerdicts[index] ?? 'miss'}
-                      selected={selected === index}
-                      issue={state.issues[index] ?? null}
-                      disabled={!state.writable || state.saving}
-                      face={props}
-                      onSelect={selectRule}
-                    />
-                  ))}
-                </ul>
-              </section>
+            <>
+              <div className={styles.toolbar}>
+                <Button size="sm" variant="ghost" icon={<IconUploadOutlineRegular />} onClick={openImport}
+                  disabled={!state.writable || state.saving}>
+                  {t('import')}
+                </Button>
+                <Button size="sm" variant="ghost" icon={<IconDownloadOutlineRegular />} onClick={openExport}
+                  disabled={!state.writable || state.saving || !exportable}
+                  title={exportable ? undefined : t('exportInvalid')}>
+                  {t('export')}
+                </Button>
+              </div>
+              <div className={styles.grid}>
+                <section className={`${styles.listPane} ${hiddenOnNarrow('list')}`} aria-labelledby="loop-rules-list-title">
+                  <header className={styles.paneHead}>
+                    <h4 id="loop-rules-list-title" className={styles.paneTitle}>{t('listTitle')}</h4>
+                    <span className={styles.count}>{state.rules.length}</span>
+                    <Button size="sm" variant="outline" icon={<IconPlusOutlineRegular />} onClick={addBlank}>
+                      {t('add')}
+                    </Button>
+                  </header>
+                  <ul className={styles.list}>
+                    {state.rules.map((rule, index) => (
+                      <RuleRow
+                        key={`${rule.id}-${String(index)}`}
+                        t={t}
+                        rule={rule}
+                        index={index}
+                        verdict={rowVerdicts[index] ?? 'miss'}
+                        selected={selected === index}
+                        issue={state.issues[index] ?? null}
+                        disabled={!state.writable || state.saving}
+                        face={props}
+                        onSelect={selectRule}
+                      />
+                    ))}
+                  </ul>
+                </section>
 
-              <section className={`${styles.editorPane} ${hiddenOnNarrow('editor')}`} aria-label={t('title')}>
-                {selected < 0
-                  ? <p className={styles.hint}>{t('empty')}</p>
-                  : (
-                    <RuleEditor
-                      t={t}
-                      rule={state.rules[selected] as RuleDraft}
-                      index={selected}
-                      last={selected === state.rules.length - 1}
-                      issue={state.issues[selected] ?? null}
-                      disabled={!state.writable || state.saving}
-                      idInput={idInput}
-                      face={props}
-                      onBack={backToList}
-                      onRemove={requestDelete}
-                    />
-                  )}
-              </section>
+                <section className={`${styles.editorPane} ${hiddenOnNarrow('editor')}`} aria-label={t('title')}>
+                  {selected < 0
+                    ? <p className={styles.hint}>{t('empty')}</p>
+                    : (
+                      <RuleEditor
+                        t={t}
+                        rule={state.rules[selected] as RuleDraft}
+                        index={selected}
+                        last={selected === state.rules.length - 1}
+                        issue={state.issues[selected] ?? null}
+                        disabled={!state.writable || state.saving}
+                        idInput={idInput}
+                        face={props}
+                        onBack={backToList}
+                        onRemove={requestDelete}
+                      />
+                    )}
+                </section>
 
-              <PreviewPanel
-                t={t}
-                state={state}
-                table={table}
-                face={props}
-                className={`${styles.previewPane} ${hiddenOnNarrow('editor')}`}
-              />
-            </div>
+                <PreviewPanel
+                  t={t}
+                  state={state}
+                  table={table}
+                  face={props}
+                  className={`${styles.previewPane} ${hiddenOnNarrow('editor')}`}
+                />
+              </div>
+            </>
           )}
 
         {state.error === null ? null : <p className={styles.error} role="status">{state.error}</p>}
         {state.saved && state.error === null
           ? <p className={styles.saved} role="status" aria-live="polite">{t('saved')}</p>
           : null}
+        {notice === null ? null : <p className={styles.saved} role="status" aria-live="polite">{notice}</p>}
       </div>
 
       <Modal
@@ -246,7 +320,136 @@ export function LoopRulesCard(props: LoopRulesCardProps) {
         )}
       >
       </Modal>
+
+      <Modal
+        open={exportOpen}
+        onClose={closeExport}
+        title={t('exportTitle')}
+        closeLabel={t('cancel')}
+        description={t('exportHint')}
+        footer={(
+          <>
+            <Button variant="outline" onClick={closeExport}>{t('cancel')}</Button>
+            <Button variant="primary" onClick={copyExport} disabled={pickedIndexes.length === 0}>
+              {copyState === 'copied' ? t('exportCopied') : t('exportCopy')}
+            </Button>
+          </>
+        )}
+      >
+        <div className={styles.transfer}>
+          <Checkbox checked={allPicked} indeterminate={somePicked && !allPicked}
+            label={t('exportSelectAll')} onChange={toggleAllExport} modalAutofocus />
+          <ul className={styles.transferList} aria-label={t('exportTitle')}>
+            {state.rules.map((rule, index) => (
+              <ExportItem
+                key={`${rule.id}-${String(index)}`}
+                t={t}
+                rule={rule}
+                index={index}
+                checked={exportPicked[index] === true}
+                onToggle={toggleExport}
+              />
+            ))}
+          </ul>
+          <label className={styles.fragmentField}>
+            <span className={styles.fieldLabel}>{t('exportJsonLabel')}</span>
+            <textarea className={styles.textarea} rows={8} readOnly value={exported} aria-label={t('exportJsonLabel')} />
+          </label>
+          {pickedIndexes.length === 0 ? <p className={styles.hint}>{t('exportEmptySelection')}</p> : null}
+          {copyState === 'failed' ? <p className={styles.error} role="status">{t('exportCopyFailed')}</p> : null}
+        </div>
+      </Modal>
+
+      <Modal
+        open={importOpen}
+        onClose={closeImport}
+        title={t('importTitle')}
+        closeLabel={t('cancel')}
+        description={t('importHint')}
+        footer={(
+          <>
+            <Button variant="outline" onClick={closeImport}>{t('cancel')}</Button>
+            <Button variant="primary" onClick={submitImport} disabled={importText.trim() === ''}>
+              {t('importAction')}
+            </Button>
+          </>
+        )}
+      >
+        <div className={styles.transfer}>
+          <textarea className={styles.textarea} rows={9} value={importText} aria-label={t('importTextLabel')}
+            placeholder={t('importPlaceholder')} data-modal-autofocus
+            onChange={(event) => { setImportText(event.target.value); setImportIssues([]) }} />
+          <fieldset className={styles.transferModes}>
+            <legend className={styles.legend}>{t('importMode')}</legend>
+            <label className={styles.transferMode}>
+              <input type="radio" name="loop-rules-import-mode" checked={importMode === 'overwrite'}
+                onChange={() => { setImportMode('overwrite') }} />
+              <span>{t('importOverwrite')}</span>
+            </label>
+            <p className={styles.hint}>{t('importOverwriteHint')}</p>
+            <label className={styles.transferMode}>
+              <input type="radio" name="loop-rules-import-mode" checked={importMode === 'append'}
+                onChange={() => { setImportMode('append') }} />
+              <span>{t('importAppend')}</span>
+            </label>
+            <p className={styles.hint}>{t('importAppendHint')}</p>
+          </fieldset>
+          {importIssues.length === 0
+            ? null
+            : (
+              <ul className={styles.transferIssues} role="alert">
+                {importIssues.slice(0, 6).map((issue, at) => (
+                  <li key={String(at)} className={styles.error}>{transferIssueText(issue, t)}</li>
+                ))}
+                {importIssues.length > 6
+                  ? <li className={styles.hint}>{t('importMoreIssues', { count: importIssues.length - 6 })}</li>
+                  : null}
+              </ul>
+            )}
+        </div>
+      </Modal>
     </SettingsForm>
+  )
+}
+
+/** Render one transfer failure with its rule location when the failure has one. */
+function transferIssueText(issue: TransferIssue, t: T): string {
+  const located = (reason: string): string => issue.index === undefined
+    ? reason
+    : `${t('importErrRule', { index: String(issue.index + 1) })} ${reason}`
+  switch (issue.code) {
+    case 'json': return t('importErrJson')
+    case 'kind': return t('importErrKind')
+    case 'version': return t('importErrVersion')
+    case 'newer': return t('importErrNewer', { version: String(issue.version ?? '') })
+    case 'rules': return t('importErrRules')
+    case 'empty': return t('importErrEmpty')
+    case 'rule': return located(t('importErrRuleShape'))
+    case 'field': return located(t('importErrField'))
+    case 'id': return located(t(ERROR_KEYS.id))
+    case 'duplicate': return located(t(ERROR_KEYS.duplicate))
+    case 'text': return located(t(ERROR_KEYS.text))
+    case 'condition': return located(t(ERROR_KEYS.condition))
+    case 'value': return located(t(ERROR_KEYS.value))
+    case 'divisor': return located(t(ERROR_KEYS.divisor))
+    case 'remainder': return located(t(ERROR_KEYS.remainder))
+  }
+}
+
+/** One rule's checkbox row in the export dialog. */
+function ExportItem(props: {
+  t: T
+  rule: RuleDraft
+  index: number
+  checked: boolean
+  onToggle: (index: number, next: boolean) => void
+}) {
+  const toggle = useCallback((next: boolean): void => { props.onToggle(props.index, next) }, [props.onToggle, props.index])
+  return (
+    <li className={styles.transferItem}>
+      <Checkbox checked={props.checked} label={ruleName(props.rule, props.t)} onChange={toggle} />
+      <span className={styles.rowSummary}>{summarizeRule(props.rule)}</span>
+    </li>
   )
 }
 
@@ -267,7 +470,13 @@ function seed(template: typeof TEMPLATES[number], t: T): RuleDraft {
 }
 
 /** The empty table's explanation and starter templates. */
-function EmptyState(props: { t: T; onTemplate: (template: Template) => void; onBlank: () => void }) {
+function EmptyState(props: {
+  t: T
+  onTemplate: (template: Template) => void
+  onBlank: () => void
+  onImport: () => void
+  importEnabled: boolean
+}) {
   const { t } = props
   return (
     <div className={styles.empty}>
@@ -278,7 +487,9 @@ function EmptyState(props: { t: T; onTemplate: (template: Template) => void; onB
           <TemplateButton key={template.id} template={template} label={t(template.label)} onPick={props.onTemplate} />
         ))}
       </div>
-      <div>
+      <div className={styles.emptyActions}>
+        <Button size="sm" variant="ghost" icon={<IconUploadOutlineRegular />} onClick={props.onImport}
+          disabled={!props.importEnabled}>{t('import')}</Button>
         <Button size="sm" variant="ghost" icon={<IconPlusOutlineRegular />} onClick={props.onBlank}>{t('add')}</Button>
       </div>
     </div>
@@ -495,7 +706,6 @@ function PreviewPanel(props: {
     { kind: 'turn' as const, label: t('trialTurn'), help: t('helpTurn') },
     { kind: 'step' as const, label: t('trialStep'), help: t('helpStep') },
     { kind: 'toolCalls' as const, label: t('trialToolCalls'), help: t('helpToolCalls') },
-    { kind: 'toolResults' as const, label: t('trialToolResults'), help: t('helpToolResults') },
   ]
   return (
     <section className={props.className} aria-labelledby="loop-rules-preview-title">

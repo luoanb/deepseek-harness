@@ -16,6 +16,10 @@ import {
   type DraftErrorCode, type RuleDraft,
 } from './drafts.ts'
 import { DEFAULT_MAX_INJECTION_CHARS, DEFAULT_TRIAL, type TrialCounts } from './preview.ts'
+import {
+  exportDocument, mergeRules, parseDocument,
+  type ImportMode, type ImportOutcome,
+} from './transfer.ts'
 
 /** Settings namespace of the Host rule plugin. */
 export const LOOP_RULES_NS = 'loop-rules'
@@ -71,6 +75,10 @@ export interface LoopRulesCardFace {
   removeCondition: (index: number, condition: number) => void
   /** Set one trial count from a number input. */
   setTrial: (kind: keyof TrialCounts, value: string) => void
+  /** Serialize the selected staged rules as the versioned exchange document. */
+  exportText: (indexes: readonly number[]) => string
+  /** Validate and stage a pasted document under the chosen merge mode. */
+  importRules: (text: string, mode: ImportMode) => ImportOutcome
   save: () => void
   discard: () => void
 }
@@ -261,9 +269,43 @@ export class LoopRulesCardController {
       setTrial: (kind, value) => {
         this.store.update((state) => { state.trial = { ...state.trial, [kind]: count(value) } })
       },
+      exportText: (indexes) => {
+        const rules = this.store.getSnapshot().rules
+        const picked = [...new Set(indexes)]
+          .sort((left, right) => left - right)
+          .flatMap((index) => {
+            const rule = rules[index]
+            return rule === undefined ? [] : [rule]
+          })
+        return exportDocument(picked)
+      },
+      importRules: (text, mode) => this.importRules(text, mode),
       save: () => { void this.save() },
       discard: () => { this.discard() },
     }
+  }
+
+  /**
+   * Validate a pasted document and stage the merged table without writing Settings.
+   * @param text - pasted exchange document.
+   * @param mode - replace the staged table or append to it.
+   * @returns imported count and renamed count, or every located failure.
+   */
+  private importRules(text: string, mode: ImportMode): ImportOutcome {
+    const parsed = parseDocument(text)
+    if (!parsed.ok) return parsed
+    const current = this.store.getSnapshot().rules
+    const merged = mergeRules(current, parsed.rules, mode)
+    const first = mode === 'append' ? current.length : 0
+    this.store.update((state) => {
+      state.rules = merged.rules
+      state.selected = merged.rules.length === 0 ? -1 : Math.min(first, merged.rules.length - 1)
+      state.issues = ruleIssues(merged.rules)
+      state.dirty = !sameTable(merged.rules, this.accepted)
+      state.saved = false
+      state.error = null
+    })
+    return { ok: true, count: parsed.rules.length, renamed: merged.renamed }
   }
 
   /** Apply one staged edit and republish the snapshot. */

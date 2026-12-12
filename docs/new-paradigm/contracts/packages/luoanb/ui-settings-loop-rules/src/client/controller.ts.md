@@ -12,7 +12,7 @@
 >
 > 下位产物：实现代码与 `tests/controller.spec.ts`
 >
-> 变更依据：[`ITR-20261212-002`](../../../../../../iterations/ITR-20261212-002-规则配置页.md) · [设计说明](../../../../../../designs/规则配置页-设计简报.md)
+> 变更依据：[`ITR-20261212-002`](../../../../../../iterations/ITR-20261212-002-规则配置页.md) · [`ITR-20261212-003`](../../../../../../iterations/ITR-20261212-003-规则导入导出.md) · [设计说明](../../../../../../designs/规则配置页-设计简报.md)
 
 ## 文件定位
 
@@ -51,13 +51,18 @@
 
 `inject(): LoopRulesCardFace` — 返回页面使用的全部操作；每次编辑重新计算 `issues` 与 `dirty`。
 
+`exportText(indexes: readonly number[]): string` — 按升序去重取选中下标，序列化为版本化交换文档；越界下标忽略。
+
+`importRules(text: string, mode: ImportMode): ImportOutcome` — 先经 `transfer.parseDocument` 整体校验；失败返回错误列表且不改草稿；成功按 `mergeRules` 暂存新表、重算 `issues`、更新 `dirty`、选中首条导入规则并清除 `saved`/`error`。成功结果含导入条数与冲突改名数。导入不写设置，保存仍走既有 `save`。
+
 ## 依赖
 
 - `@deepseek-ai/dsh-api-remotes/client` 的 `SettingsNamespaceView` 类型。
 - `@deepseek-ai/dsh-client-store`（快照存储）。
-- `./drafts.ts`、`./preview.ts`、`./store.ts`。
+- `./drafts.ts`、`./preview.ts`、`./store.ts`、`./transfer.ts`。
 
 ## 变更影响
 
 - `LoopRulesState` 变化需要同步页面与测试；`dirty` 决定保存按钮可用性。
 - 保存语义是整表覆盖并带 revision；改成局部写入会改变并发冲突行为。
+- 导入只暂存，不改变 `revision`；未保存导入与手工编辑一样在离开页面时丢弃。

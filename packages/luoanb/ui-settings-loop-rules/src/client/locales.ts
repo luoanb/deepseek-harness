@@ -12,11 +12,18 @@ export type LoopRulesLocaleKey =
   | 'enableRule' | 'backToList' | 'listTitle'
   | 'willFire' | 'wontFire' | 'offStatus' | 'incompleteStatus'
   | 'previewTitle' | 'previewEmpty' | 'previewMeta' | 'previewTruncated'
-  | 'trialTitle' | 'trialTurn' | 'trialStep' | 'trialToolCalls' | 'trialToolResults' | 'trialHint'
-  | 'helpTurn' | 'helpStep' | 'helpToolCalls' | 'helpToolResults' | 'helpPreview'
+  | 'trialTitle' | 'trialTurn' | 'trialStep' | 'trialToolCalls' | 'trialHint'
+  | 'helpTurn' | 'helpStep' | 'helpToolCalls' | 'helpPreview'
   | 'deleteTitle' | 'deleteBody' | 'cancel' | 'confirmDelete'
   | 'templateOpening' | 'templateCheckpoint' | 'templateToolBudget'
   | 'templateOpeningText' | 'templateCheckpointText' | 'templateToolBudgetText'
+  | 'import' | 'export' | 'importTitle' | 'importHint' | 'importTextLabel' | 'importPlaceholder'
+  | 'importMode' | 'importOverwrite' | 'importOverwriteHint' | 'importAppend' | 'importAppendHint'
+  | 'importAction' | 'imported' | 'importedRenamed'
+  | 'exportTitle' | 'exportHint' | 'exportSelectAll' | 'exportCopy' | 'exportCopied'
+  | 'exportCopyFailed' | 'exportJsonLabel' | 'exportEmptySelection' | 'exportInvalid'
+  | 'importErrJson' | 'importErrKind' | 'importErrVersion' | 'importErrNewer'
+  | 'importErrRules' | 'importErrEmpty' | 'importErrRule' | 'importErrRuleShape' | 'importErrField' | 'importMoreIssues'
   | 'errId' | 'errDuplicate' | 'errText' | 'errCondition'
   | 'errValue' | 'errDivisor' | 'errRemainder'
 
@@ -75,12 +82,10 @@ export const en: Record<LoopRulesLocaleKey, string> = {
   trialTurn: 'Turn',
   trialStep: 'Step',
   trialToolCalls: 'Tool calls',
-  trialToolResults: 'Tool results',
   trialHint: 'The trial evaluates your edits only; it reads no Session and changes nothing.',
   helpTurn: 'The turn number; each message the user sends opens a new turn.',
   helpStep: 'The step number inside the current turn; every entered model call adds one.',
-  helpToolCalls: 'Tool calls recorded across the whole Session.',
-  helpToolResults: 'Tool results recorded across the whole Session; failures also record results, so this can exceed tool calls.',
+  helpToolCalls: 'Tool calls recorded in this turn; the count restarts at 0 each turn.',
   helpPreview: 'A trial: which rules fire at the counts above, and which prompts they inject. It reads no Session and writes nothing.',
   deleteTitle: 'Delete this rule?',
   deleteBody: 'Rule “{id}” is removed when you save.',
@@ -92,6 +97,39 @@ export const en: Record<LoopRulesLocaleKey, string> = {
   templateOpeningText: 'Restate the goal and the constraints before acting.',
   templateCheckpointText: 'Review progress and remaining risks; adjust the plan when needed.',
   templateToolBudgetText: 'Many tool calls have run. Summarize what you have before continuing.',
+  import: 'Import',
+  export: 'Export',
+  importTitle: 'Import rules',
+  importHint: 'Paste a document copied from Export. Nothing changes until you save.',
+  importTextLabel: 'Rules JSON',
+  importPlaceholder: 'Paste the exported JSON here.',
+  importMode: 'Import mode',
+  importOverwrite: 'Replace all rules',
+  importOverwriteHint: 'The staged table becomes exactly the imported rules.',
+  importAppend: 'Append to current rules',
+  importAppendHint: 'Keeps the current rules; imported rules whose id is taken get a numeric suffix.',
+  importAction: 'Import',
+  imported: 'Imported {count} rules. Save to apply.',
+  importedRenamed: 'Imported {count} rules; renamed {renamed} to keep ids unique. Save to apply.',
+  exportTitle: 'Export rules',
+  exportHint: 'Select rules, then copy the JSON. Move it to another deployment with Import.',
+  exportSelectAll: 'Select all rules',
+  exportCopy: 'Copy JSON',
+  exportCopied: 'Copied',
+  exportCopyFailed: 'Copy failed. Select the text and copy it manually.',
+  exportJsonLabel: 'Exported JSON',
+  exportEmptySelection: 'Select at least one rule.',
+  exportInvalid: 'Fix the rule errors before exporting.',
+  importErrJson: 'This is not valid JSON.',
+  importErrKind: 'This is not a Step prompt injection export.',
+  importErrVersion: 'The version field must be {version}.',
+  importErrNewer: 'This document comes from a newer version ({version}). Update this deployment first.',
+  importErrRules: 'The rules field must be an array.',
+  importErrEmpty: 'The document contains no rules.',
+  importErrRule: 'Rule {index}:',
+  importErrRuleShape: 'this entry is not a rule.',
+  importErrField: 'this condition field is no longer supported.',
+  importMoreIssues: '…and {count} more.',
   errId: 'the id is empty',
   errDuplicate: 'the id is used twice',
   errText: 'the fragment is empty',
@@ -156,12 +194,10 @@ export const zh: Record<LoopRulesLocaleKey, string> = {
   trialTurn: '轮',
   trialStep: '步',
   trialToolCalls: '工具调用',
-  trialToolResults: '工具结果',
   trialHint: '试算只评估这里的编辑，不读取会话，也不改变任何状态。',
   helpTurn: '对话进行到第几轮；用户每发送一条消息算一轮。',
   helpStep: '本轮内的第几次模型调用；每进入一次模型调用加一。',
-  helpToolCalls: '整段会话中已记录的工具调用次数。',
-  helpToolResults: '整段会话中已记录的工具返回次数；失败或取消也会补结果，所以可能多于工具调用。',
+  helpToolCalls: '本轮内已记录的工具调用次数；每开始新一轮都会从 0 重新计数。',
   helpPreview: '这里是试算：按上方计数判断哪些规则会触发、会注入哪些提示词；不读取会话，也不写入配置。',
   deleteTitle: '删除这条规则？',
   deleteBody: '规则“{id}”将在保存后移除。',
@@ -173,6 +209,39 @@ export const zh: Record<LoopRulesLocaleKey, string> = {
   templateOpeningText: '先复述目标与约束，再开始执行。',
   templateCheckpointText: '检查当前进度与剩余风险，必要时调整计划。',
   templateToolBudgetText: '工具调用已经较多，先总结已有结果，再决定是否继续。',
+  import: '导入',
+  export: '导出',
+  importTitle: '导入规则',
+  importHint: '粘贴从"导出"复制的文档；保存前不会写入。',
+  importTextLabel: '规则 JSON',
+  importPlaceholder: '在此粘贴导出的 JSON。',
+  importMode: '导入方式',
+  importOverwrite: '覆盖全部规则',
+  importOverwriteHint: '暂存表将正好变成导入的规则。',
+  importAppend: '追加到现有规则',
+  importAppendHint: '保留现有规则；id 冲突的导入规则会获得数字后缀。',
+  importAction: '导入',
+  imported: '已导入 {count} 条规则，保存后生效。',
+  importedRenamed: '已导入 {count} 条规则，其中 {renamed} 条因 id 冲突改名，保存后生效。',
+  exportTitle: '导出规则',
+  exportHint: '勾选要迁移的规则，复制 JSON，到另一部署用"导入"粘贴。',
+  exportSelectAll: '全选规则',
+  exportCopy: '复制 JSON',
+  exportCopied: '已复制',
+  exportCopyFailed: '复制失败，请手动选中文本复制。',
+  exportJsonLabel: '导出的 JSON',
+  exportEmptySelection: '至少选择一条规则。',
+  exportInvalid: '请先修正规则错误再导出。',
+  importErrJson: '这不是合法的 JSON。',
+  importErrKind: '这不是步进提示注入的导出文档。',
+  importErrVersion: 'version 字段必须为 {version}。',
+  importErrNewer: '该文档来自更高版本（{version}），请先升级本部署。',
+  importErrRules: 'rules 字段必须是数组。',
+  importErrEmpty: '文档中没有规则。',
+  importErrRule: '第 {index} 条规则：',
+  importErrRuleShape: '这一项不是规则。',
+  importErrField: '该条件字段已不再支持。',
+  importMoreIssues: '……另有 {count} 条。',
   errId: 'id 为空',
   errDuplicate: 'id 重复',
   errText: '片段为空',

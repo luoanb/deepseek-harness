@@ -52,7 +52,7 @@
 `agent/pre-step` 监听
 
 - 输入语义：`agent`、`turn`、`step`、`signal`，以及下游对这一步的决定。
-- 输出语义：先调用下游；遇到拒绝、已取消、或第 1 步被下游改写为空时，原样返回，不注入。否则读取 `agent.session` 的计数，用 `{ turn, step, toolCalls, toolResults }` 求值；没有命中则原样返回；命中则在本次输入末尾追加一条消息，其余决定不变。
+- 输出语义：先调用下游；遇到拒绝、已取消、或第 1 步被下游改写为空时，原样返回，不注入。否则读取 `agent.session` 的计数，用 `{ turn, step, toolCalls: counts.toolCallsInTurn }` 求值；没有命中则原样返回；命中则在本次输入末尾追加一条消息，其余决定不变。
 - 注入消息：一条用户消息，正文是命中片段按配置顺序用空行拼接的结果，来源标识 `loop-rules`，快照形态，每个片段在 `sections` 中各自占一项并以规则 id 命名。
 
 ## 公共类型

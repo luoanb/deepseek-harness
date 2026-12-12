@@ -9,7 +9,7 @@ English | [中文](README.zh.md)
 
 ## Summary
 
-This package injects configured prompt fragments at the model-call boundary, chosen by the session's loop counts. A rule pairs conditions over four values — the current turn, the step about to be sent, cumulative tool calls, and cumulative tool results — with a static fragment. Every matching rule is appended to that step's input as one source-attributed message, so the model sees it and the interface can show it. Evaluation is stateless: a condition that keeps holding keeps firing, and an exact value fires once.
+This package injects configured prompt fragments at the model-call boundary, chosen by the session's loop counts. A rule pairs conditions over three values — the current turn, the step about to be sent, and the tool calls recorded in that turn — with a static fragment. Every matching rule is appended to that step's input as one source-attributed message, so the model sees it and the interface can show it. Evaluation is stateless: a condition that keeps holding keeps firing, and an exact value fires once.
 
 ## Table of Contents
 
@@ -48,10 +48,9 @@ Mount it beside the counts it reads. Both rows are needed: this plugin requires 
 |---|---|
 | `turn` | The turn currently open |
 | `step` | The step about to be sent in that turn |
-| `toolCalls` | Tool calls recorded so far in the session |
-| `toolResults` | Tool results recorded so far in the session |
+| `toolCalls` | Tool calls recorded in that turn; the count restarts at 0 on each turn |
 
-All four are positions or totals at the moment the model is about to be called. `step` counts the call itself, so `step: 3` applies to the third call of the turn — it does not lag by one.
+All three are positions or counts at the moment the model is about to be called. `step` counts the call itself, so `step: 3` applies to the third call of the turn — it does not lag by one. `toolCalls` restarts at 0 when a new turn opens.
 
 ### What a condition can express
 
@@ -91,7 +90,7 @@ A rule with `enabled: false` stays in the table but never fires; omit the field 
 <details>
 <summary>Implementation internals — click to expand</summary>
 
-The package registers one `agent/pre-step` listener and nothing else. After the downstream chain decides to enter, it reads `ctx.loopCounts.stateOf(agent.session)`, builds the four values from the payload and those counts, selects rules, and returns the decision with one extra message.
+The package registers one `agent/pre-step` listener and nothing else. After the downstream chain decides to enter, it reads `ctx.loopCounts.stateOf(agent.session)`, builds the three values from the payload and those counts, selects rules, and returns the decision with one extra message.
 
 Two choices follow from that shape. The listener holds no state of its own, so a rule cannot drift from the log: what it fires on is exactly what the counts say at that moment. And the fields are positions rather than cumulative totals, because a user thinks "step 3", while the cumulative step count at that moment is one less.
 
@@ -134,7 +133,7 @@ Append-only: the message follows the existing history and leaves the reusable re
 These limits define when the plugin is the wrong tool. They are current package constraints, not a task backlog.
 
 - **Static fragments only** — no placeholder interpolation; a fragment cannot report the count that selected it.
-- **Four values only** — conditions cannot read tool names, failures, time, or any other fact.
+- **Three values only** — conditions cannot read tool names, failures, time, or any other fact.
 - **No separate cooldown** — repetition is expressed by the condition, so a condition that always holds injects on every call.
 - **No retraction** — an injected fragment stays in history until compaction; a rule that becomes wrong cannot take it back.
 - **Global bound** — `maxInjectionChars` limits the joined message, not each rule, so one long rule can crowd out the ones after it.

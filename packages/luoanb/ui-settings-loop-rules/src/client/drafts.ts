@@ -9,7 +9,7 @@
 import type { JsonValue } from '@deepseek-ai/dsh-util-values'
 
 /** Fields a condition may read; mirrors the Host rule model. */
-export const RULE_FIELDS = ['turn', 'step', 'toolCalls', 'toolResults'] as const
+export const RULE_FIELDS = ['turn', 'step', 'toolCalls'] as const
 
 /** One readable field. */
 export type RuleField = (typeof RULE_FIELDS)[number]

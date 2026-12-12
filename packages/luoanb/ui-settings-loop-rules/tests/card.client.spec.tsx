@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 /** The loop-rules page as the Plugins detail view renders it. */
 
-import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react'
+import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { createSnapshotStore } from '@deepseek-ai/dsh-client-store'
 // Side-effect type import: the plugin entry declares the locale namespace map this page's `t` reads.
@@ -49,6 +49,8 @@ function renderCard(initial: LoopRulesState) {
     setId: vi.fn(), setText: vi.fn(), setConditionField: vi.fn(), setConditionOp: vi.fn(),
     setConditionValue: vi.fn(), setConditionDivisor: vi.fn(), setConditionRemainder: vi.fn(),
     addCondition: vi.fn(), removeCondition: vi.fn(), setTrial: vi.fn(), save: vi.fn(), discard: vi.fn(),
+    exportText: vi.fn((indexes: readonly number[]) => `picked:${JSON.stringify(indexes)}`),
+    importRules: vi.fn(() => ({ ok: true as const, count: 2, renamed: 0 })),
   }
   const props = {
     view: 'page', t, useLoopRulesCard: bindSnapshotSelector(store), hooks: { loopRulesCard: store }, ...actions,
@@ -160,7 +162,6 @@ describe('rule table and editor', () => {
     expect(screen.getAllByRole('button', { name: en.helpTurn })).toHaveLength(1)
     expect(screen.getAllByRole('button', { name: en.helpStep })).toHaveLength(1)
     expect(screen.getAllByRole('button', { name: en.helpToolCalls })).toHaveLength(1)
-    expect(screen.getAllByRole('button', { name: en.helpToolResults })).toHaveLength(1)
     const operator = screen.getAllByRole('combobox')[1] as HTMLSelectElement
     expect([...operator.options].map(option => option.text)).toContain(en.opEvery)
     expect(screen.getAllByText(en.fragment).length).toBeGreaterThanOrEqual(2)
@@ -174,5 +175,69 @@ describe('rule table and editor', () => {
   it('reports a deployment without the namespace', () => {
     renderCard(state({ status: 'unavailable', rules: [], selected: -1, issues: [] }))
     expect(screen.getByText(en.unavailable)).toBeTruthy()
+  })
+})
+
+describe('import and export', () => {
+  it('opens the export dialog with every rule selected', () => {
+    renderCard(state())
+    fireEvent.click(screen.getByRole('button', { name: en.export }))
+    const dialog = screen.getByRole('dialog')
+    expect((within(dialog).getByRole('checkbox', { name: en.exportSelectAll }) as HTMLInputElement).checked).toBe(true)
+    expect((within(dialog).getByRole('checkbox', { name: 'opening' }) as HTMLInputElement).checked).toBe(true)
+    expect((within(dialog).getByRole('textbox', { name: en.exportJsonLabel }) as HTMLTextAreaElement).value)
+      .toBe('picked:[0]')
+  })
+
+  it('drops unchecked rules from the exported text', () => {
+    renderCard(state())
+    fireEvent.click(screen.getByRole('button', { name: en.export }))
+    const dialog = screen.getByRole('dialog')
+    fireEvent.click(within(dialog).getByRole('checkbox', { name: 'opening' }))
+    expect((within(dialog).getByRole('textbox', { name: en.exportJsonLabel }) as HTMLTextAreaElement).value)
+      .toBe('picked:[]')
+    expect((within(dialog).getByRole('button', { name: en.exportCopy }) as HTMLButtonElement).disabled).toBe(true)
+  })
+
+  it('copies the exported JSON', async () => {
+    const writeText = vi.fn(async () => undefined)
+    Object.defineProperty(navigator, 'clipboard', { value: { writeText }, configurable: true })
+    renderCard(state())
+    fireEvent.click(screen.getByRole('button', { name: en.export }))
+    const dialog = screen.getByRole('dialog')
+    fireEvent.click(within(dialog).getByRole('button', { name: en.exportCopy }))
+    await waitFor(() => { expect(writeText).toHaveBeenCalledWith('picked:[0]') })
+    await waitFor(() => { expect(within(dialog).getByRole('button', { name: en.exportCopied })).toBeTruthy() })
+  })
+
+  it('imports a pasted document with the chosen mode and reports the result', async () => {
+    const actions = renderCard(state())
+    fireEvent.click(screen.getByRole('button', { name: en.import }))
+    const dialog = screen.getByRole('dialog')
+    const text = JSON.stringify({ kind: 'dsh-loop-rules', version: 1, rules: [] })
+    fireEvent.change(within(dialog).getByRole('textbox', { name: en.importTextLabel }), { target: { value: text } })
+    fireEvent.click(within(dialog).getByRole('radio', { name: en.importOverwrite }))
+    fireEvent.click(within(dialog).getByRole('button', { name: en.importAction }))
+    expect(actions.importRules).toHaveBeenCalledWith(text, 'overwrite')
+    await waitFor(() => { expect(screen.getByText(en.imported.replace('{count}', '2'))).toBeTruthy() })
+    expect(screen.queryByRole('dialog')).toBeNull()
+  })
+
+  it('keeps the dialog open and explains a rejected document', () => {
+    const actions = renderCard(state())
+    actions.importRules.mockReturnValueOnce({ ok: false, issues: [{ code: 'json' }] } as never)
+    fireEvent.click(screen.getByRole('button', { name: en.import }))
+    const dialog = screen.getByRole('dialog')
+    fireEvent.change(within(dialog).getByRole('textbox', { name: en.importTextLabel }), { target: { value: '{' } })
+    fireEvent.click(within(dialog).getByRole('button', { name: en.importAction }))
+    expect(within(dialog).getByText(en.importErrJson)).toBeTruthy()
+    expect(screen.getByRole('dialog')).toBeTruthy()
+  })
+
+  it('lets an empty table import directly', () => {
+    renderCard(state({ rules: [], selected: -1, issues: [] }))
+    fireEvent.click(screen.getByRole('button', { name: en.import }))
+    const dialog = screen.getByRole('dialog')
+    expect((within(dialog).getByRole('radio', { name: en.importOverwrite }) as HTMLInputElement).checked).toBe(true)
   })
 })

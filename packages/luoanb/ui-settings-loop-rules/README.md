@@ -9,7 +9,7 @@ English | [中文](README.zh.md)
 
 ## Summary
 
-This package adds the Step prompt injection page to the Web client's Plugins view for the `loop-rules` namespace. The page lists the configured rules with a per-rule trial verdict, edits one rule's conditions and prompt, and previews the text those rules would inject at a chosen trial snapshot. Starter templates fill an empty table; saving validates the whole table and writes it back through Settings, so rules take effect on the next model call. The page appears only while the Host serves the namespace, so a deployment without the rule plugin shows nothing.
+This package adds the Step prompt injection page to the Web client's Plugins view for the `loop-rules` namespace. The page lists the configured rules with a per-rule trial verdict, edits one rule's conditions and prompt, previews the text those rules would inject at a chosen trial snapshot, and moves selected rules between deployments through a versioned copy/paste document. Starter templates fill an empty table; saving validates the whole table and writes it back through Settings, so rules take effect on the next model call. The page appears only while the Host serves the namespace, so a deployment without the rule plugin shows nothing.
 
 ## Table of Contents
 
@@ -42,11 +42,33 @@ Mount it in a Web composition beside the rule plugin; the Web app bundle already
 | Move up / down | Reorders the selected rule from the editor header; the next save persists it |
 | Conditions | Field, operator, and the operand the operator needs, with the count's range beside the operand and a sentence explaining when it fires |
 | Prompt to inject | The text injected when the rule matches; its character count is shown |
-| Trial counts | Turn, step, tool calls, and tool results the verdicts and the preview evaluate against |
+| Trial counts | Turn, step, and the turn's tool calls the verdicts and the preview evaluate against |
 | Preview | The fragment the table would inject at the trial counts, with the character bound and truncation note |
+| Export | Opens a checkbox dialog and copies the selected rules as a versioned JSON document |
+| Import | Pastes such a document and stages it, replacing the whole table or appending to it |
 | Save | Writes the whole table with the revision it read |
 
 An empty table offers three starter templates (opening contract, checkpoint every three steps, tool budget) and a blank rule. Saving validates first: an empty or duplicate id, empty text, a missing condition, or a non-integer operand is reported on the rule and nothing is written.
+
+### Import and export
+
+Both actions work on clipboard text; the page reads and writes no files.
+
+**Export** opens a dialog with a checkbox per rule, all selected by default. The read-only text area shows the document that **Copy JSON** places on the clipboard:
+
+```json
+{
+  "kind": "dsh-loop-rules",
+  "version": 1,
+  "rules": [
+    { "id": "opening", "enabled": true, "when": [{ "field": "turn", "op": "eq", "value": 1 }], "text": "Restate the goal." }
+  ]
+}
+```
+
+`kind` separates the document from arbitrary JSON. `version` is `1`; import rejects any other value and names a newer version explicitly, so a document from a later deployment is never silently misread. Only the rule table travels; `maxInjectionChars` stays deployment-owned.
+
+**Import** takes a pasted document and stages it; saving still applies it. **Replace all rules** makes the staged table exactly the imported one. **Append to current rules** keeps the current table and adds the imported rules; when an imported id is taken, the rule gains a `-2`, `-3` suffix and the dialog reports how many were renamed. A document that fails validation (not JSON, wrong `kind`, unknown version, empty table, or an invalid rule) stages nothing and lists the located failures.
 
 -----
 

@@ -47,8 +47,9 @@ kind: "package-reference"
 | `steps` | `step/start` | 已进入的步骤 |
 | `toolCalls` | `tool/call` | 已记录的工具调用 |
 | `toolResults` | `tool/result` | 已记录的工具结果 |
+| `toolCallsInTurn` | 最近一次 `turn/start` 之后的 `tool/call` | 当前轮内已记录的工具调用 |
 
-两条计数规则来自事件本身，而不是本包。`toolCalls` 含取消时为模型调用补写的合成 `tool/call`。`toolResults` 含失败步骤为未答调用补写的合成结果，因此可能多于 `toolCalls`。两个字段统计的都是已记录事件，而不是已分发执行。
+两条计数规则来自事件本身，而不是本包。`toolCalls` 含取消时为模型调用补写的合成 `tool/call`。`toolResults` 含失败步骤为未答调用补写的合成结果，因此可能多于 `toolCalls`。两个字段统计的都是已记录事件，而不是已分发执行。`toolCallsInTurn` 统计同样的 `tool/call` 事件，但每次 `turn/start` 都从 0 重新开始，所以按轮预算不需要做减法。
 
 ### 在决策边界读取计数
 

@@ -71,7 +71,7 @@ export function apply(ctx: Context, config: Config): void {
     // An empty first entry owns a no-step turn; a rule must not create a request for it.
     if (step === 1 && decision.messages.length === 0) return decision
     const counts = ctx.loopCounts.stateOf(agent.session)
-    const values: RuleValues = { turn, step, toolCalls: counts.toolCalls, toolResults: counts.toolResults }
+    const values: RuleValues = { turn, step, toolCalls: counts.toolCallsInTurn }
     const active = current()
     const matched = selectRules(active.rules, values)
     if (matched.length === 0) return decision

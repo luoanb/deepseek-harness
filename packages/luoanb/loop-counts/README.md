@@ -47,8 +47,9 @@ Choose it when a plugin must decide from how much work a Session has already don
 | `steps` | `step/start` | Steps entered |
 | `toolCalls` | `tool/call` | Recorded tool calls |
 | `toolResults` | `tool/result` | Recorded tool results |
+| `toolCallsInTurn` | `tool/call` after the latest `turn/start` | Recorded tool calls in the open turn |
 
-Two counting rules follow from the events themselves, not from this package. `toolCalls` includes the synthetic `tool/call` the loop writes for a model call that cancellation prevented from dispatching. `toolResults` includes the synthetic results a failed step writes for unanswered calls, so it can exceed `toolCalls`. Both fields count recorded events, not dispatched executions.
+Two counting rules follow from the events themselves, not from this package. `toolCalls` includes the synthetic `tool/call` the loop writes for a model call that cancellation prevented from dispatching. `toolResults` includes the synthetic results a failed step writes for unanswered calls, so it can exceed `toolCalls`. Both fields count recorded events, not dispatched executions. `toolCallsInTurn` counts the same `tool/call` events but restarts at 0 on every `turn/start`, so a per-turn budget needs no subtraction.
 
 ### Read the counts at a decision boundary
 

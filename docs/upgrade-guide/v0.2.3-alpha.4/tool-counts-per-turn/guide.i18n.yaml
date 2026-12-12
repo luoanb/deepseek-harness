@@ -1,0 +1,16 @@
+# Bilingual-pair consistency record for guide.md (docs/i18n/README.md): per heading
+# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# After editing either side, bring the other along and re-record with:
+#   pnpm run verify-translation-pairing --write docs/upgrade-guide/v0.2.3-alpha.4/tool-counts-per-turn/guide.md
+/:
+  en: 54fca7e31975a34f
+  zh: d71a9017421d8128
+/rule-tool-counts-are-per-turn-and-toolresults-is-removed:
+  en: bc4837de2087fa80
+  zh: 8e2a64238e2e8ab2
+/rule-tool-counts-are-per-turn-and-toolresults-is-removed/change:
+  en: f43bf3a5bb099225
+  zh: 3a7be4111f61a5b3
+/rule-tool-counts-are-per-turn-and-toolresults-is-removed/migration:
+  en: 0359f663a329ff27
+  zh: c235e1097586baba
