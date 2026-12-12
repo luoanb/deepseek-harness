@@ -1,0 +1,40 @@
+# Bilingual-pair consistency record for README.md (docs/i18n/README.md): per heading
+# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# After editing either side, bring the other along and re-record with:
+#   pnpm run verify-translation-pairing --write packages/luoanb/ui-settings-loop-rules/README.md
+/:
+  en: 06cfef5ba564135c
+  zh: c511887bcae6d70f
+/deepseek-ai-dsh-client-ui-settings-loop-rules:
+  en: 2f0d465c1db45390
+  zh: 547e2e7d1bead3b8
+/deepseek-ai-dsh-client-ui-settings-loop-rules/summary:
+  en: 83e7dc468b7ffca8
+  zh: 8a1f777669098ee9
+/deepseek-ai-dsh-client-ui-settings-loop-rules/table-of-contents:
+  en: d152484eb41ac6b4
+  zh: 09388d293f9be9cb
+/deepseek-ai-dsh-client-ui-settings-loop-rules/use-this-package:
+  en: 333971b9548306e4
+  zh: 3b3a70cc95c9844f
+/deepseek-ai-dsh-client-ui-settings-loop-rules/use-this-package/what-the-page-edits:
+  en: eb730ee2d93bd4c7
+  zh: 588dbaf9d33929c4
+/deepseek-ai-dsh-client-ui-settings-loop-rules/understand-the-implementation:
+  en: fb927c537cd0b391
+  zh: 8455d01267f8270b
+/deepseek-ai-dsh-client-ui-settings-loop-rules/further-exploration:
+  en: 75ece03fcec0fcef
+  zh: 156286cd562fc64a
+/deepseek-ai-dsh-client-ui-settings-loop-rules/model-experience:
+  en: e3131e6ec9488faf
+  zh: 11437f505a59f013
+/deepseek-ai-dsh-client-ui-settings-loop-rules/model-experience/kv-cache-effect:
+  en: c33f065e49da3527
+  zh: acaa33e6f774ef81
+/deepseek-ai-dsh-client-ui-settings-loop-rules/known-limitations-and-deferred-work:
+  en: ec3ca98713985897
+  zh: 6fe29808aa20f31b
+/deepseek-ai-dsh-client-ui-settings-loop-rules/known-limitations-and-deferred-work/dev-note:
+  en: e67f633dc6fe7773
+  zh: f698fa282144d70d

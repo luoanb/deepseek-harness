@@ -3184,6 +3184,58 @@ export type Config = Readonly<Record<string, never>>
 ```
 <!-- END GENERATED config-catalog:@deepseek-ai/dsh-llm-retry -->
 
+<!-- BEGIN GENERATED config-catalog:@deepseek-ai/dsh-loop-rules -->
+<a id="deepseek-aidsh-loop-rules"></a>
+
+## `@deepseek-ai/dsh-loop-rules`
+
+- `inject`: `loopCounts`
+- `refs`: `Volatile` (`@deepseek-ai/cordis`)
+- `source`: [`packages/luoanb/loop-rules/src/rules.ts:63`](../packages/luoanb/loop-rules/src/rules.ts)
+
+```ts config-catalog
+/** Plugin configuration at runtime; `rules` is live so Settings edits apply without a restart. */
+export interface Config {
+  /** Rules evaluated in order on every model-call boundary. */
+  rules: Volatile<RuleConfig[]>
+  /** Upper bound on one injected message; over-long joins are truncated. */
+  maxInjectionChars: number
+}
+
+/** One authored rule. */
+export interface RuleConfig {
+  /** Non-empty identifier, unique within the table. */
+  readonly id: string
+  /** Whether the rule participates in selection; omitted means enabled. */
+  readonly enabled?: boolean
+  /** Conditions that must all hold; must be non-empty. */
+  readonly when: readonly RuleCondition[]
+  /** The fragment injected when the rule matches. */
+  readonly text: string
+}
+
+/** One authored condition, before validation. */
+export interface RuleCondition {
+  /** Which position or total the condition reads. */
+  field: RuleField
+  /** Comparison or periodic operator applied to that value. */
+  op: RuleOp
+  /** Comparison target; required for every `op` except `every`. */
+  value?: number
+  /** Positive divisor for `op: 'every'`. */
+  divisor?: number
+  /** Remainder for `op: 'every'`; defaults to 0. */
+  remainder?: number
+}
+
+/** One readable field of {@link RuleValues}. */
+export type RuleField = (typeof RULE_FIELDS)[number]
+
+/** One comparison or periodic operator. */
+export type RuleOp = (typeof RULE_OPS)[number]
+```
+<!-- END GENERATED config-catalog:@deepseek-ai/dsh-loop-rules -->
+
 <!-- BEGIN GENERATED config-catalog:@deepseek-ai/dsh-lsp-stdio -->
 <a id="deepseek-aidsh-lsp-stdio"></a>
 
@@ -6407,6 +6459,7 @@ export interface Config {
 | `@deepseek-ai/dsh-client-ui-settings` | — | [`packages/client/ui-settings/src/index.ts`](../packages/client/ui-settings/src/index.ts) |
 | `@deepseek-ai/dsh-client-ui-settings-agent-loop` | — | [`packages/client/ui-settings-agent-loop/src/index.ts`](../packages/client/ui-settings-agent-loop/src/index.ts) |
 | `@deepseek-ai/dsh-client-ui-settings-general` | — | [`packages/client/ui-settings-general/src/index.ts`](../packages/client/ui-settings-general/src/index.ts) |
+| `@deepseek-ai/dsh-client-ui-settings-loop-rules` | — | [`packages/luoanb/ui-settings-loop-rules/src/index.ts`](../packages/luoanb/ui-settings-loop-rules/src/index.ts) |
 | `@deepseek-ai/dsh-client-ui-settings-session-log` | — | [`packages/client/ui-settings-session-log/src/index.ts`](../packages/client/ui-settings-session-log/src/index.ts) |
 | `@deepseek-ai/dsh-client-ui-settings-shell` | — | [`packages/client/ui-settings-shell/src/index.ts`](../packages/client/ui-settings-shell/src/index.ts) |
 | `@deepseek-ai/dsh-client-ui-settings-subagent` | — | [`packages/client/ui-settings-subagent/src/index.ts`](../packages/client/ui-settings-subagent/src/index.ts) |
@@ -6456,6 +6509,7 @@ export interface Config {
 | `@deepseek-ai/dsh-im-connector-qq` | `imConnector` · `http` | [`packages/experimental/im-connector-qq/src/index.ts`](../packages/experimental/im-connector-qq/src/index.ts) |
 | `@deepseek-ai/dsh-im-telegram-store` | `credentials` · `storageDomain` | [`packages/experimental/im-telegram-store/src/index.ts`](../packages/experimental/im-telegram-store/src/index.ts) |
 | `@deepseek-ai/dsh-llm` | — | [`packages/llm/llm/src/index.ts`](../packages/llm/llm/src/index.ts) |
+| `@deepseek-ai/dsh-loop-counts` | `sessionProjections` | [`packages/luoanb/loop-counts/src/index.ts`](../packages/luoanb/loop-counts/src/index.ts) |
 | `@deepseek-ai/dsh-lsp` | — | [`packages/lsp/lsp/src/index.ts`](../packages/lsp/lsp/src/index.ts) |
 | `@deepseek-ai/dsh-mcp-account` | `mcpManager` · `connectorAccounts` | [`packages/mcp/mcp-account/src/index.ts`](../packages/mcp/mcp-account/src/index.ts) |
 | `@deepseek-ai/dsh-mcp-resources` | `tools` | [`packages/mcp/mcp-resources/src/index.ts`](../packages/mcp/mcp-resources/src/index.ts) |

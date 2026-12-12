@@ -1,0 +1,19 @@
+# Bilingual-pair consistency record for 2026-12-11-loop-counts-projection.md (docs/i18n/README.md): per heading
+# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# After editing either side, bring the other along and re-record with:
+#   pnpm run verify-translation-pairing --write .agents/notes/implemented/architecture/2026-12-11-loop-counts-projection.md
+/agent-note-loop-ladder-counts-as-a-host-only-projection:
+  en: 4bdbb640f57c83fb
+  zh: 93e8d8fceb6180f3
+/agent-note-loop-ladder-counts-as-a-host-only-projection/problem:
+  en: 3da8df20f98a9a9d
+  zh: 7dcdca5d67c7c130
+/agent-note-loop-ladder-counts-as-a-host-only-projection/decision:
+  en: e27051ebd53a479f
+  zh: 06478c1a3708d2c9
+/agent-note-loop-ladder-counts-as-a-host-only-projection/alternatives-considered:
+  en: e898878e97e84771
+  zh: cf13cb89e76a94bb
+/agent-note-loop-ladder-counts-as-a-host-only-projection/consequences:
+  en: 6253731df8d29fd8
+  zh: 06b89fe50f3b98ed

@@ -3110,6 +3110,25 @@ export const SERVICE_API: readonly ServiceApiEntry[] = [
     ],
   },
   {
+    key: 'loopCounts',
+    summary: 'Read-only per-Session ladder counts, served from the projection registry.',
+    description: 'Read-only per-Session ladder counts, served from the projection registry.',
+    methods: [
+      {
+        signature: 'stateOf(session: Session): LoopCounts',
+        description: 'Read one Session\'s ladder counts.',
+        parameters: [{ name: 'session', description: 'Session whose committed events are folded.' }],
+        returns: 'the five counts as of the latest committed event.',
+      },
+      {
+        signature: 'readerFor(session: Session): () => LoopCounts',
+        description: 'Bind a synchronous reader for one Session.',
+        parameters: [{ name: 'session', description: 'Session whose committed events each call folds.' }],
+        returns: 'a reader reflecting the committed events at the call.',
+      },
+    ],
+  },
+  {
     key: 'lsp',
     summary: 'The LSP capability seam (`ctx.lsp`).',
     description: 'The LSP capability seam (`ctx.lsp`). Owns provider registration/selection and normalized query execution; exposes exactly the four operations and no protocol escape hatch.',
@@ -9900,6 +9919,10 @@ export const TYPE_API: readonly TypeApiEntry[] = [
   {
     name: 'LogExporterOptions',
     declaration: 'export type LogExporterOptions = Omit<OTLPExporterNodeConfigBase, \'selfObsMeterProvider\'> & {\n    url: string;\n};',
+  },
+  {
+    name: 'LoopCounts',
+    declaration: 'export interface LoopCounts {\n    readonly turnStarts: number;\n    readonly productiveTurns: number;\n    readonly steps: number;\n    readonly toolCalls: number;\n    readonly toolResults: number;\n}',
   },
   {
     name: 'LspHover',

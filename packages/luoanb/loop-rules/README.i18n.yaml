@@ -1,0 +1,58 @@
+# Bilingual-pair consistency record for README.md (docs/i18n/README.md): per heading
+# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# After editing either side, bring the other along and re-record with:
+#   pnpm run verify-translation-pairing --write packages/luoanb/loop-rules/README.md
+/:
+  en: 9a5fbb8dc1015345
+  zh: 0b39a5ab6fd102ab
+/deepseek-ai-dsh-loop-rules:
+  en: 16cdf8cc9c99404e
+  zh: 5d42ecad4d1c5daa
+/deepseek-ai-dsh-loop-rules/summary:
+  en: ad513d5fe92a43be
+  zh: 515c2a52d5ffb8e5
+/deepseek-ai-dsh-loop-rules/table-of-contents:
+  en: d152484eb41ac6b4
+  zh: 09388d293f9be9cb
+/deepseek-ai-dsh-loop-rules/use-this-package:
+  en: 48ffa5c8da8105b1
+  zh: 0c501f7be3b218fb
+/deepseek-ai-dsh-loop-rules/use-this-package/what-a-condition-can-read:
+  en: 186f218db85a48b2
+  zh: 62b5d3311abc96ea
+/deepseek-ai-dsh-loop-rules/use-this-package/what-a-condition-can-express:
+  en: b35f9d94038c20fa
+  zh: ba125e13fef0abef
+/deepseek-ai-dsh-loop-rules/use-this-package/repetition-is-a-condition-not-a-setting:
+  en: 4cc005093048e85f
+  zh: cc4ce3f8aa902980
+/deepseek-ai-dsh-loop-rules/use-this-package/what-reaches-the-model:
+  en: c234ae215387503b
+  zh: a1aa6b7ca6ba60a6
+/deepseek-ai-dsh-loop-rules/understand-the-implementation:
+  en: bb0483965aa3d16a
+  zh: 57656ee2b265860c
+/deepseek-ai-dsh-loop-rules/further-exploration:
+  en: 6fa58e27ddcd88ce
+  zh: 22d6a0caf7894065
+/deepseek-ai-dsh-loop-rules/model-experience:
+  en: 215e7ba838619b7b
+  zh: a311da3843709f90
+/deepseek-ai-dsh-loop-rules/model-experience/configured-rule-fragments:
+  en: b35efae0b94b3e55
+  zh: 999ddbbc12451c24
+/deepseek-ai-dsh-loop-rules/model-experience/configured-rule-fragments/what-the-model-sees:
+  en: 5b8aa4a7e37502d4
+  zh: b1e640f3a892e041
+/deepseek-ai-dsh-loop-rules/model-experience/configured-rule-fragments/token-effect:
+  en: 93af56244b8d5a5e
+  zh: 55443dc6dbd13161
+/deepseek-ai-dsh-loop-rules/model-experience/configured-rule-fragments/kv-cache-effect:
+  en: 2581f24b255f7bf5
+  zh: c82bc77b81db94e0
+/deepseek-ai-dsh-loop-rules/known-limitations-and-deferred-work:
+  en: 2fc32f42ba9770d7
+  zh: 20e5bd23c35a71e2
+/deepseek-ai-dsh-loop-rules/known-limitations-and-deferred-work/dev-note:
+  en: e67f633dc6fe7773
+  zh: 9c6918ce849f6c93

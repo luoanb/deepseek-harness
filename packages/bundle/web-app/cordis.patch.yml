@@ -564,6 +564,16 @@
     - id: ui-settings-web-search
       name: '@deepseek-ai/dsh-client-ui-settings-web-search'
 
+    # Local additions: the loop ladder counts, the rule injector, and their page.
+    - id: loop-counts
+      name: '@deepseek-ai/dsh-loop-counts'
+
+    - id: loop-rules
+      name: '@deepseek-ai/dsh-loop-rules'
+
+    - id: ui-settings-loop-rules
+      name: '@deepseek-ai/dsh-client-ui-settings-loop-rules'
+
     # Plan control: the composer plan seat over the plan projection + /plan channel.
     - id: ui-plan
       name: '@deepseek-ai/dsh-client-ui-plan'
