@@ -1,0 +1,200 @@
+# Unsigned Desktop installers for this fork's master branch.
+#
+# Upstream builds installers only through the manual, signed packaging workflows
+# on self-hosted machines (windows-package.yml, macos-package.yml). This
+# fork-local workflow leaves those files untouched and builds unsigned test
+# installers on GitHub-hosted runners, publishing each successful platform build
+# to the rolling `master-build` prerelease instead of the Actions artifact store,
+# whose free quota is smaller than one Linux package pair.
+name: Build Desktop · master
+
+on:
+  push:
+    branches: [master]
+    paths-ignore:
+      - '**/*.md'
+      - '.agents/**'
+      - '.new-paradigm/**'
+      - 'docs/**'
+      - 'snapshots/**'
+      - 'website/**'
+  workflow_dispatch:
+    inputs:
+      linux:
+        description: Build the Linux x64 AppImage and deb
+        type: boolean
+        default: true
+      macos:
+        description: Build the macOS arm64 DMG
+        type: boolean
+        default: true
+      windows:
+        description: Build the Windows x64 installer
+        type: boolean
+        default: true
+
+permissions:
+  contents: write
+
+# A newer master push replaces the in-flight run so the rolling prerelease never
+# lags behind the branch.
+concurrency:
+  group: build-desktop-master
+  cancel-in-progress: true
+
+env:
+  # Experimental TypeScript compiler switch (docs/development.md#typescript-project-layout).
+  DSH_EXPERIMENTAL_TYPESCRIPT_COMPILER: ${{ vars.DSH_EXPERIMENTAL_TYPESCRIPT_COMPILER }}
+  PRIMARY_NODE_VERSION: '^24.22.3'
+  DSH_TELEMETRY_DISABLED: '1'
+  DSH_MASTER_BUILD_TAG: master-build
+
+jobs:
+  prepare:
+    name: Prepare rolling release
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - name: Recreate the rolling prerelease at this commit
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          if gh release view "$DSH_MASTER_BUILD_TAG" > /dev/null 2>&1; then
+            gh release delete "$DSH_MASTER_BUILD_TAG" --cleanup-tag --yes
+          fi
+          gh release create "$DSH_MASTER_BUILD_TAG" \
+            --target "$GITHUB_SHA" \
+            --title "Master build" \
+            --prerelease \
+            --notes "Unsigned Desktop installers from $GITHUB_SHA. Run: https://github.com/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID. These builds are not signed, notarized, or auto-updating; use them for local testing only."
+
+  linux:
+    name: Linux x64
+    needs: prepare
+    if: github.event_name == 'push' || inputs.linux
+    runs-on: ubuntu-24.04
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: pnpm/action-setup@v5.0.0
+        with:
+          dest: ${{ runner.temp }}/setup-pnpm-${{ github.run_id }}-${{ github.run_attempt }}
+
+      - uses: actions/setup-node@v7.0.0
+        with:
+          node-version: ${{ env.PRIMARY_NODE_VERSION }}
+          cache: pnpm
+
+      - name: Install (immutable)
+        run: pnpm install --frozen-lockfile
+
+      # Validate the target's configuration and host toolchain before the
+      # hour-long artifact build; failures name the missing prerequisite.
+      - name: Check the packaging configuration and toolchain
+        run: pnpm exec tsx apps/desktop/scripts/package-target.ts linux-x64 --unsigned --check
+
+      - name: Package the unsigned Linux installers
+        run: pnpm run package:desktop:linux:x64
+
+      - name: Upload the Linux installers
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          gh release upload "$DSH_MASTER_BUILD_TAG" \
+            apps/desktop/.desktop-build/targets/linux-x64/unsigned-artifacts/*.AppImage \
+            apps/desktop/.desktop-build/targets/linux-x64/unsigned-artifacts/*.deb \
+            --clobber
+
+  macos:
+    name: macOS arm64
+    needs: prepare
+    if: github.event_name == 'push' || inputs.macos
+    runs-on: macos-15
+    timeout-minutes: 180
+    steps:
+      - uses: actions/checkout@v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: pnpm/action-setup@v5.0.0
+        with:
+          dest: ${{ runner.temp }}/setup-pnpm-${{ github.run_id }}-${{ github.run_attempt }}
+
+      - uses: actions/setup-node@v7.0.0
+        with:
+          node-version: ${{ env.PRIMARY_NODE_VERSION }}
+          cache: pnpm
+
+      - name: Install (immutable)
+        run: pnpm install --frozen-lockfile
+
+      - name: Check the packaging configuration and toolchain
+        run: pnpm exec tsx apps/desktop/scripts/package-target.ts mac-arm64 --unsigned --check
+
+      - name: Package the unsigned macOS DMG
+        run: pnpm run package:desktop:mac:arm64:unsigned
+
+      - name: Upload the macOS DMG
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: gh release upload "$DSH_MASTER_BUILD_TAG" apps/desktop/.desktop-build/targets/mac-arm64/unsigned-artifacts/*.dmg --clobber
+
+  windows:
+    name: Windows x64
+    needs: prepare
+    if: github.event_name == 'push' || inputs.windows
+    runs-on: windows-2025
+    timeout-minutes: 180
+    defaults:
+      run:
+        shell: pwsh
+    steps:
+      - uses: actions/checkout@v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: pnpm/action-setup@v5.0.0
+        with:
+          dest: ${{ runner.temp }}/setup-pnpm-${{ github.run_id }}-${{ github.run_attempt }}
+
+      - uses: actions/setup-node@v7.0.0
+        with:
+          node-version: ${{ env.PRIMARY_NODE_VERSION }}
+          cache: pnpm
+
+      # Unsigned Windows packaging reads its settings from apps/desktop/.env.windows,
+      # which upstream keeps gitignored and machine-owned. The fork has no machine
+      # preset, so the workflow writes the local unsigned settings: the standard app
+      # id and the production policy origin that validation requires. Signing and
+      # publication credentials remain absent.
+      - name: Write the unsigned packaging settings
+        run: |
+          @(
+            'DSH_DESKTOP_APP_ID=com.deepseek.harness',
+            'DSH_DESKTOP_AUTO_UPDATE_ENV=production',
+            'DSH_DESKTOP_MANDATORY_UPDATE_PROD_ORIGIN=https://download.deepseek.com'
+          ) | Set-Content -Path 'apps/desktop/.env.windows' -Encoding utf8NoBOM
+
+      - name: Install (immutable)
+        run: pnpm install --frozen-lockfile
+
+      - name: Check the packaging configuration and toolchain
+        run: pnpm exec tsx apps/desktop/scripts/package-target.ts win-x64 --unsigned --check
+
+      - name: Package the unsigned Windows installer
+        run: pnpm run package:desktop:win:x64:unsigned
+
+      - name: Upload the Windows installer
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          $installers = Get-ChildItem 'apps/desktop/.desktop-build/targets/win-x64/unsigned-artifacts/*.exe'
+          if ($installers.Count -eq 0) { throw 'No Windows installer was produced' }
+          $installers | ForEach-Object { gh release upload "$env:DSH_MASTER_BUILD_TAG" $_.FullName --clobber }
