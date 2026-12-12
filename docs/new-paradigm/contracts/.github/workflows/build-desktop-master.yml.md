@@ -50,14 +50,14 @@
 
 `workflow_dispatch(linux?: boolean, macos?: boolean, windows?: boolean, reuse-release?: boolean) -> run`
 
-- 输入条件：三个平台开关默认 `true`，关闭的开关跳过对应平台 job；`reuse-release` 默认 `false`，为 `true` 时跳过 `prepare` 并直接上传到现有预发布，用于单平台重试。
+- 输入条件：`linux`、`windows` 默认 `true`，`macos` 默认 `false`（托管 macOS runner 容量受限）；关闭的开关跳过对应平台 job；`reuse-release` 默认 `false`，为 `true` 时跳过 `prepare` 并直接上传到现有预发布，用于单平台重试。
 - 输出语义：与 push 相同的构建与发布语义。
 - 操作级错误：三个开关全部关闭时只重建空预发布，不产生安装包。
 
 ## 公共类型
 
 `WorkflowInputs`
-- `linux`、`macos`、`windows`：布尔，默认 `true`。
+- `linux`、`windows`：布尔，默认 `true`；`macos`：布尔，默认 `false`。
 - `reuseRelease`：布尔，默认 `false`；`true` 时保留现有预发布。
 
 `PublishTarget`
@@ -89,4 +89,5 @@
 - 同一时间只有一个 `build-desktop-master` 运行生效，新的 master 推送取消在途运行。
 - 每次运行的 `master-build` 附件只来自该次运行重建的预发布；旧版本附件不会残留。
 - 文档路径改动不触发构建；workflow 文件自身或 `apps/`、`packages/`、`scripts/` 等改动触发构建。
+- master 推送只构建 Linux 与 Windows；macOS 只在手动 dispatch 且 `macos=true` 时构建。
 - 本工作流不写其它 workflow 定义，也不改变上游手动打包与发布行为。

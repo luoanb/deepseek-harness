@@ -6,6 +6,10 @@
 # installers on GitHub-hosted runners, publishing each successful platform build
 # to the rolling `master-build` prerelease instead of the Actions artifact store,
 # whose free quota is smaller than one Linux package pair.
+#
+# macOS is opt-in: GitHub-hosted macOS arm64 runners are capacity-constrained and
+# cancel queued jobs after about 15 minutes, so a master push builds Linux and
+# Windows only and a manual dispatch enables macOS explicitly.
 name: Build Desktop · master
 
 on:
@@ -25,9 +29,9 @@ on:
         type: boolean
         default: true
       macos:
-        description: Build the macOS arm64 DMG
+        description: Build the macOS arm64 DMG (opt-in; hosted runners are capacity-constrained)
         type: boolean
-        default: true
+        default: false
       windows:
         description: Build the Windows x64 installer
         type: boolean
@@ -123,7 +127,7 @@ jobs:
     needs: prepare
     if: >-
       always()
-      && (github.event_name == 'push' || inputs.macos)
+      && inputs.macos
       && (needs.prepare.result == 'success' || needs.prepare.result == 'skipped')
     runs-on: macos-15
     timeout-minutes: 180
