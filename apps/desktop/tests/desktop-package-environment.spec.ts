@@ -142,10 +142,10 @@ describe('Desktop local packaging configuration', () => {
   })
 
   it('accepts only unsigned local Linux configuration without signing or update settings', () => {
-    const local = localMacOSPackageEnvironment({})
+    const local = localUnsignedPackageEnvironment({})
     expect(() => { validateDesktopPackageEnvironment(local, LINUX, { unsigned: true }) }).not.toThrow()
     expect(() => { validateDesktopPackageEnvironment(local, LINUX) })
-      .toThrow('desktop package: linux-x64 requires an unsigned local package')
+      .toThrow('desktop package: DSH_DESKTOP_MANDATORY_UPDATE_TEST_ORIGIN requires an HTTPS origin')
   })
 
   it('takes cache concurrency from the Windows file and defaults to four without ambient overrides', async () => {
