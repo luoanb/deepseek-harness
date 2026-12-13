@@ -154,4 +154,33 @@ Shared owner reading records; no reading operation changes model history.
 Types: [SessionId](core.md)
 
 Source: [`packages/client/ui-session-status/src/index.ts`](../../packages/client/ui-session-status/src/index.ts)
+
+<a id="frontend-executor-events"></a>
+
+### `frontend-executor/*` events
+
+<a id="frontend-executorrequest--waterfall"></a>
+
+#### `frontend-executor/request` — waterfall
+
+Ask the Agent's owning page to render one program. Dispatch is Scope-filtered: only the Agent's scoped listeners receive it, and a page that does not answer returns `undefined` so the Host reports the missing frontend instead of hanging.
+
+```ts cordis-catalog
+/**
+ * Ask the Agent's owning page to render one program. Dispatch is
+ * Scope-filtered: only the Agent's scoped listeners receive it, and a page
+ * that does not answer returns `undefined` so the Host reports the missing
+ * frontend instead of hanging.
+ * @param request - render request carrying its Agent, program and limits.
+ * @param next - delegates to the next listener; the terminal fallback
+ *   resolves `undefined`.
+ * @returns the page outcome, or `undefined` when no page handled it.
+ * @mode waterfall
+ */
+'frontend-executor/request'( this: Scoped<Agent>, request: RenderRequest, next: () => Promise<RenderOutcome | undefined>, ): Promise<RenderOutcome | undefined>
+```
+
+Types: [Agent](core.md) · [Scoped](scope.md)
+
+Source: [`packages/client/frontend-executor/src/types.ts`](../../packages/client/frontend-executor/src/types.ts)
 <!-- END GENERATED cordis-surface -->

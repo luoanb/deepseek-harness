@@ -6653,6 +6653,14 @@ export const EVENT_API: readonly EventApiEntry[] = [
     parameters: [{ name: 'ref', description: 'change request the change went to.' }, { name: 'change', description: 'what changed and the head commit it was made against.' }],
   },
   {
+    name: 'frontend-executor/request',
+    mode: 'waterfall',
+    signature: '\'frontend-executor/request\'( this: Scoped<Agent>, request: RenderRequest, next: () => Promise<RenderOutcome | undefined>, ): Promise<RenderOutcome | undefined>',
+    summary: 'Ask the Agent\'s owning page to render one program.',
+    description: 'Ask the Agent\'s owning page to render one program. Dispatch is Scope-filtered: only the Agent\'s scoped listeners receive it, and a page that does not answer returns `undefined` so the Host reports the missing frontend instead of hanging.',
+    parameters: [{ name: 'request', description: 'render request carrying its Agent, program and limits.' }, { name: 'next', description: 'delegates to the next listener; the terminal fallback resolves `undefined`.' }],
+  },
+  {
     name: 'fs/delete-intent',
     mode: 'waterfall',
     signature: '\'fs/delete-intent\'(target: FsTarget, actor: object | undefined, next: () => { version: FsVersion } | undefined | Promise<{ version: FsVersion } | undefined>): Promise<{ version: FsVersion } | undefined>',
@@ -8641,6 +8649,10 @@ export const TYPE_API: readonly TypeApiEntry[] = [
     declaration: 'export interface EveryScheduleRecord {\n    readonly id: ScheduleId;\n    readonly kind: \'every\';\n    readonly title: string;\n    readonly prompt: string;\n    readonly everySeconds: number;\n    readonly scheduledAt: string;\n}',
   },
   {
+    name: 'FailedOutcome',
+    declaration: 'export interface FailedOutcome {\n    kind: \'failed\';\n    code: RenderErrorCode;\n    message: string;\n}',
+  },
+  {
     name: 'FeedbackCategory',
     declaration: 'export type FeedbackCategory = \'task-result\' | \'instruction-following\' | \'product-interaction\' | \'service-stability\' | \'resource-cost\' | \'security-privacy-permission\' | \'other\';',
   },
@@ -9922,7 +9934,7 @@ export const TYPE_API: readonly TypeApiEntry[] = [
   },
   {
     name: 'LoopCounts',
-    declaration: 'export interface LoopCounts {\n    readonly turnStarts: number;\n    readonly productiveTurns: number;\n    readonly steps: number;\n    readonly toolCalls: number;\n    readonly toolResults: number;\n}',
+    declaration: 'export interface LoopCounts {\n    readonly turnStarts: number;\n    readonly productiveTurns: number;\n    readonly steps: number;\n    readonly toolCalls: number;\n    readonly toolResults: number;\n    readonly toolCallsInTurn: number;\n}',
   },
   {
     name: 'LspHover',
@@ -10147,6 +10159,14 @@ export const TYPE_API: readonly TypeApiEntry[] = [
   {
     name: 'MergeRequest',
     declaration: 'export interface MergeRequest {\n    readonly method: MergeMethod;\n    readonly headSha: string;\n}',
+  },
+  {
+    name: 'MermaidProgram',
+    declaration: 'export interface MermaidProgram {\n    kind: \'mermaid\';\n    source: string;\n    theme?: MermaidTheme;\n}',
+  },
+  {
+    name: 'MermaidTheme',
+    declaration: 'export type MermaidTheme = \'default\' | \'dark\' | \'forest\' | \'neutral\';',
   },
   {
     name: 'Message',
@@ -11099,6 +11119,26 @@ export const TYPE_API: readonly TypeApiEntry[] = [
   {
     name: 'RenderedDocumentBytes',
     declaration: 'export interface RenderedDocumentBytes extends WorkspaceFileBytes {\n    readonly missingFonts: string[];\n    readonly generation: OfficeKitGeneration;\n}',
+  },
+  {
+    name: 'RenderedOutcome',
+    declaration: 'export interface RenderedOutcome {\n    kind: \'rendered\';\n    png: string;\n    width: number;\n    height: number;\n}',
+  },
+  {
+    name: 'RenderErrorCode',
+    declaration: 'export type RenderErrorCode = typeof RENDER_ERROR_CODES[number];',
+  },
+  {
+    name: 'RenderOutcome',
+    declaration: 'export type RenderOutcome = RenderedOutcome | FailedOutcome;',
+  },
+  {
+    name: 'RenderProgram',
+    declaration: 'export type RenderProgram = MermaidProgram;',
+  },
+  {
+    name: 'RenderRequest',
+    declaration: 'export interface RenderRequest {\n    agent?: Agent;\n    signal?: AbortSignal;\n    requestId: string;\n    program: RenderProgram;\n    scale: number;\n    background?: string;\n}',
   },
   {
     name: 'ReplayEnvelope',
