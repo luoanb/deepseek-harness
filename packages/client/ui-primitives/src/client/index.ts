@@ -136,7 +136,8 @@ export {
 } from './plugin-artwork.tsx'
 export { GuideArtworkBrowser, GuideArtworkFiles } from './guide-artwork.tsx'
 export { ImageLightbox } from './ImageLightbox.tsx'
-export type { ImageLightboxLabels } from './ImageLightbox.tsx'
+export type { ImageLightboxLabels, ImageLightboxProps } from './ImageLightbox.tsx'
+export type { ImageViewerFace } from './image-viewer.ts'
 
 export { QuotePreview } from './QuotePreview.tsx'
 export type { QuotePreviewProps, QuotePreviewRemoval, QuoteSummary } from './QuotePreview.tsx'

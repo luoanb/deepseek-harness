@@ -3,7 +3,7 @@ import type { ReactNode, RefObject } from 'react'
 import type { FileAttachmentRef, ImageAttachmentRef } from '@deepseek-ai/dsh-attachment'
 import type { SessionSnapshot } from '@deepseek-ai/dsh-api-session-controller/client'
 import type { FileUploadReceiptId } from '@deepseek-ai/dsh-client-file-upload/client'
-import type { FileDragActions, ImageLightboxLabels } from '@deepseek-ai/dsh-client-ui-primitives/client'
+import type { FileDragActions, ImageLightboxLabels, ImageViewerFace } from '@deepseek-ai/dsh-client-ui-primitives/client'
 import type { WorkspaceSnapshot } from '@deepseek-ai/dsh-api-workspace-controller/client'
 import type {
   MaybeSnapshotSelectorHook, ObservableSnapshot, SnapshotSelectorHook,
@@ -211,7 +211,7 @@ declare module '@deepseek-ai/dsh-client-ui-slots/client' {
     'conversation.images.content': {
       scope: 'root'
       props: MessageImagesContentInput
-      inject: { readonly fileDrag: FileDragActions }
+      inject: { readonly fileDrag: FileDragActions; readonly imageViewer: () => ImageViewerFace | undefined }
       locale: 'conversation'
     }
   }

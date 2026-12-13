@@ -1,7 +1,7 @@
 import type { ContextMenuBindings } from '@deepseek-ai/dsh-client-ui-context-menu/client'
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import type { ImageAttachmentRef } from '@deepseek-ai/dsh-attachment'
-import { IconLoadingOutlineRegular, IconRefreshOutlineRegular, DraggableImage, ImageLightbox, type FileDragActions } from '@deepseek-ai/dsh-client-ui-primitives/client'
+import { IconLoadingOutlineRegular, IconRefreshOutlineRegular, DraggableImage, ImageLightbox, type FileDragActions, type ImageViewerFace } from '@deepseek-ai/dsh-client-ui-primitives/client'
 import type { MessageImageLabels } from '@deepseek-ai/dsh-client-ui-conversation/client'
 import css from './MessageImage.module.css'
 
@@ -68,13 +68,14 @@ function dimensionsOf(image: MessageImageSpec): { readonly width: number; readon
  * @param props.labels - resolved strings (tooltip, loading, retry, lightbox).
  * @returns the bounded thumbnail button, or the retry control on failure.
  */
-export function MessageImage({ image, load, variant, labels, fileDrag, getTriggerProps }: {
+export function MessageImage({ image, load, variant, labels, fileDrag, imageViewer, getTriggerProps }: {
   image: MessageImageSpec
   load: ImageLoader
   variant: 'single' | 'tile' | 'thumbnail'
   fileDrag: FileDragActions
   labels: MessageImageLabels
   getTriggerProps: ContextMenuBindings['getTriggerProps']
+  imageViewer?: (() => ImageViewerFace | undefined) | undefined
 }) {
   const preview = 'preview' in image ? image.preview : undefined
   const attachment = 'attachment' in image ? image.attachment : undefined
@@ -152,15 +153,17 @@ export function MessageImage({ image, load, variant, labels, fileDrag, getTrigge
           : <DraggableImage fileDrag={fileDrag} src={src} alt={label} name={preview?.name ?? attachment?.name ?? 'image'}
             style={fit === undefined ? undefined : { objectPosition: fit.objectPosition }} />}
       </button>
-      {open && src !== null && <ImageLightbox src={src} alt={label} labels={labels.lightbox} onClose={close}
-        contextMenuProps={contextMenuProps} />}
+      {open && src !== null && (() => {
+        const Viewer = imageViewer?.()?.Lightbox ?? ImageLightbox
+        return <Viewer src={src} alt={label} labels={labels.lightbox} onClose={close} contextMenuProps={contextMenuProps} />
+      })()}
     </>
   )
 }
 
 /** Wrapping image group shared by user and assistant history: a lone image
  * renders large unless its owner requests compact tiles or contained list thumbnails. */
-export function ImageGallery({ images, load, align, compact = false, thumbnail = false, labels, fileDrag, getTriggerProps }: {
+export function ImageGallery({ images, load, align, compact = false, thumbnail = false, labels, fileDrag, imageViewer, getTriggerProps }: {
   images: readonly MessageImageSpec[]
   load: ImageLoader
   align: 'start' | 'end'
@@ -169,6 +172,7 @@ export function ImageGallery({ images, load, align, compact = false, thumbnail =
   fileDrag: FileDragActions
   labels: MessageImageLabels
   getTriggerProps: ContextMenuBindings['getTriggerProps']
+  imageViewer?: (() => ImageViewerFace | undefined) | undefined
 }) {
   if (images.length === 0) return null
   const variant = thumbnail ? 'thumbnail' : compact || images.length > 1 ? 'tile' : 'single'
@@ -182,6 +186,7 @@ export function ImageGallery({ images, load, align, compact = false, thumbnail =
           variant={variant}
           fileDrag={fileDrag}
           labels={labels}
+          imageViewer={imageViewer}
           getTriggerProps={getTriggerProps}
         />
       ))}

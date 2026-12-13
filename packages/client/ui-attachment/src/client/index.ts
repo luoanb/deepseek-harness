@@ -8,10 +8,18 @@ import type {} from '@deepseek-ai/dsh-client-ui-renderer/client'
 import type {} from '@deepseek-ai/dsh-client-ui-tool/client'
 import type {} from '@deepseek-ai/dsh-client-ui-trajectory/client'
 import type {} from '@deepseek-ai/dsh-client-ui-file-drag/client'
+import type { ImageViewerFace } from '@deepseek-ai/dsh-client-ui-primitives/client'
 import { ComposerAttachments, type ComposerAttachmentsInjected } from './ComposerAttachments.tsx'
 import { MessageImages, MessageImagesContent } from './MessageImages.tsx'
 
 type MessageImagesInjected = SlotFactoryMap['conversation.images.content']['inject']
+
+declare module '@deepseek-ai/cordis' {
+  interface Context {
+    /** Optional enhanced image viewer provided by a client plugin. */
+    imageViewer?: ImageViewerFace
+  }
+}
 
 /** Slot registry required by the attachment presentation plugin. */
 export const inject = ['slots', 'fileDrag']
@@ -25,6 +33,7 @@ export function apply(ctx: ClientContext): void {
     name: 'conversation.images.content', scope: 'root', locale: 'conversation',
     inject: (): MessageImagesInjected => ({
       fileDrag: ctx.fileDrag.actions,
+      imageViewer: () => ctx.get('imageViewer'),
     }),
   }, MessageImagesContent)
   ctx.slots.inject('conversation.input.attachments', () => ctx.slots.register({

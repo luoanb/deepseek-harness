@@ -100,7 +100,7 @@ None; this package neither assembles nor sends a provider request.
 
 These limits define the current attachment surface. They are package constraints, not a general image-viewer comparison or a task backlog.
 
-- **No zoom or download in the lightbox** — the preview renders the original at fit-to-viewport size only.
+- **No zoom or download in the default lightbox** — the preview renders the original at fit-to-viewport size only; a client plugin may install a different viewer through the optional `imageViewer` service, which the gallery prefers when present.
 - **The lightbox does not trap focus** — it sets `aria-modal` and restores focus on close, but Tab can reach the page behind it.
 
 <a id="dev-note"></a>
