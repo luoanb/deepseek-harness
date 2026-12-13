@@ -49,28 +49,16 @@ import css from './TextPreview.module.css'
 export { linesOf, loadedPages, lastLineLoaded, scrollToLine } from './text/lines.ts'
 export type { LoadedPage } from './text/lines.ts'
 
-/**
- * How many viewers one click may cycle through. A file offering this many or
- * fewer switches on the click itself; a longer list opens the menu, where a
- * choice costs the same two clicks.
- */
-const CYCLE_VIEWERS_LIMIT = 3
-
-/**
- * The viewer one click after the shown one.
- * @param candidates - every viewer the file offers, in display order.
- * @param selectedId - the viewer the tab shows.
- * @returns the next viewer in that order, wrapping past the last, or nothing when the file offers none.
- */
-function cycledViewer(
-  candidates: readonly DocumentPreviewDefinition[], selectedId: string | undefined,
-): DocumentPreviewDefinition | undefined {
-  const position = candidates.findIndex(candidate => candidate.id === selectedId)
-  return candidates[(position + 1) % candidates.length]
-}
-
 /** Private registration inputs; the framework binds each `hooks` source to its `use<Name>` hook. */
 export interface TextPreviewInjected extends TextInjected {
+  /**
+   * Ask a client plugin which viewer one click selects. Absent (no plugin, or a
+   * file outside its policy) keeps the click on the viewer menu.
+   * @param candidates - viewer ids the file offers, in display order.
+   * @param selectedId - the viewer the tab shows.
+   * @returns the id the click selects, or undefined to open the menu.
+   */
+  readonly cycleViewer?: (candidates: readonly string[], selectedId: string | undefined) => string | undefined
   readonly hooks: {
     /** The registered document renderers, bound to `useDocumentPreviews`. */
     readonly documentPreviews: ObservableSnapshot<readonly DocumentPreviewDefinition[]>
@@ -99,7 +87,7 @@ export type TextPreviewProps =
 export function TextPreview({
   useTabInfo, useResource, useStore, actions, loadPage, reloadPages,
   loadAll, reloadAll, prepareRenderer, useDocumentPreviews, renderSlot, renderFactorySlot, t,
-  addResource, setResources, useContextMenu, sessionId, useDirectoryPreviews, useSessions,
+  addResource, setResources, useContextMenu, sessionId, useDirectoryPreviews, useSessions, cycleViewer,
 }: TextPreviewProps): ReactNode {
   const { tab, panel } = useTabInfo()
   const { getTriggerProps } = useContextMenu()
@@ -319,7 +307,8 @@ export function TextPreview({
   }
   const next = loadedThrough + 1
   const { name } = pathPartsOf(displayPath)
-  const nextViewer = cycledViewer(candidates, selected.id)
+  const nextViewerId = cycleViewer?.(candidates.map(candidate => candidate.id), selected.id)
+  const nextViewer = nextViewerId === undefined ? undefined : candidates.find(candidate => candidate.id === nextViewerId)
   const loadNext = (): void => {
     if (!canRead || current?.loading || current?.eof) return
     loadPage(tab.id, file, next, signal, meta.value?.version)
@@ -363,7 +352,7 @@ export function TextPreview({
         )}
       tools={(
         <>
-          {candidates.length > 1 && (nextViewer !== undefined && candidates.length <= CYCLE_VIEWERS_LIMIT
+          {candidates.length > 1 && (nextViewer !== undefined
             ? (
               // The label keeps naming the renderer on screen; the tooltip and
               // the accessible name say which one the click selects.

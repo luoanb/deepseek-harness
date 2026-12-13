@@ -66,6 +66,24 @@ declare module '@deepseek-ai/cordis' {
 /** This package's copy namespace. */
 const NS = 'sidebarDocumentPreview'
 
+/** Policy a client plugin may provide for one viewer click. */
+export interface DocumentViewerCycleFace {
+  /**
+   * Select the viewer one click shows.
+   * @param candidates - viewer ids the file offers, in display order.
+   * @param selectedId - the viewer the tab shows.
+   * @returns the id the click selects, or undefined to open the viewer menu.
+   */
+  next(candidates: readonly string[], selectedId: string | undefined): string | undefined
+}
+
+declare module '@deepseek-ai/cordis' {
+  interface Context {
+    /** Optional viewer-cycle policy; absent keeps the click on the viewer menu. */
+    documentViewerCycle?: DocumentViewerCycleFace
+  }
+}
+
 declare module '@deepseek-ai/dsh-client-ui-sidebar-right/client' {
   interface SidebarRightResourceParamsMap {
     /** File line navigation supported by the text preview. */
@@ -127,6 +145,7 @@ export function apply(ctx: ClientContext, config: SyncedConfig<DocumentPreviewCo
       inject: (sessionId, actions): TextPreviewInjected => ({
         ...face(sessionId, actions),
         hooks,
+        cycleViewer: (candidates, selectedId) => ctx.get('documentViewerCycle')?.next(candidates, selectedId),
       }),
     },
     TextPreview,

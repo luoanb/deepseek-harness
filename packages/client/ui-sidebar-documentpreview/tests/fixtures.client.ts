@@ -208,6 +208,12 @@ export function harness(
     useDirectoryPreviews: (select: (registered: boolean) => unknown) => select(browser.registered),
     useSessions,
     useDocumentPreviews: () => definitions,
+    // The app runs the document-cycle plugin; two or three viewers switch on the click.
+    cycleViewer: (candidates: readonly string[], selectedId: string | undefined) => {
+      if (candidates.length < 2 || candidates.length > 3) return undefined
+      const index = candidates.indexOf(selectedId ?? '')
+      return candidates[(index + 1) % candidates.length]
+    },
     renderSlot,
     renderFactorySlot: (key: string) => createElement('div', { 'data-navigator-factory': key }),
     t,
