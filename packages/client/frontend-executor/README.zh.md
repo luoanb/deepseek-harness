@@ -67,3 +67,12 @@ kind: "package-reference"
 - **一次调用一张图** —— 批量、多图、动画与 PDF 输出不在范围内。
 - **mermaid 版本随包锁定** —— 升级版本可能改变图表外观，需要重新做目视验收。
 - **只保证同版本渲染** —— 页面只保证同一源码在同一版本下输出一致，不承诺跨版本逐像素相同。
+
+### 开发备注
+
+<details>
+<summary>维护者的工作上下文——点击展开</summary>
+
+`tests/` 下的包级测试直接驱动 Host 工具与页面渲染器。`apps/web/tests/frontend-executor.e2e.ts` 只覆盖装配后的完整路径：它启动 Web 脚手架、需要模型密钥，没有 `DEEPSEEK_API_KEY` 时跳过，因为答案来自实时页面而不是回放夹具。
+
+</details>

@@ -64,3 +64,12 @@ Adding the tool changes the cached system prefix once when the profile compositi
 - **One diagram per call** — batches, multiple images, animation, and PDF output are out of scope.
 - **Pinned mermaid version** — the version travels with this package; upgrading it can change diagram appearance and needs a fresh visual check.
 - **Same-version rendering only** — the page guarantees consistent output for one source at one version; cross-version pixel equality is not promised.
+
+### Dev Note
+
+<details>
+<summary>Working context for maintainers — click to expand</summary>
+
+The package specs under `tests/` drive the Host tool and the page renderer directly. `apps/web/tests/frontend-executor.e2e.ts` covers the assembled route only: it launches the Web scaffold, needs a model key, and is skipped without `DEEPSEEK_API_KEY`, because the answer comes from a live page rather than a replay fixture.
+
+</details>
