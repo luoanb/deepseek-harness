@@ -138,7 +138,6 @@ export const SERVICE_PAGE: Record<string, string> = {
   sessionReferenceResolver: 'session-reference.md',
   sessionProjectionCache: 'session-projection.md',
   sessionProjections: 'session-projection.md',
-  loopCounts: 'session-projection.md',
   workingDirectory: 'working-directory.md',
   worktrees: 'worktrees.md',
   environments: 'environment.md',

@@ -3110,25 +3110,6 @@ export const SERVICE_API: readonly ServiceApiEntry[] = [
     ],
   },
   {
-    key: 'loopCounts',
-    summary: 'Read-only per-Session ladder counts, served from the projection registry.',
-    description: 'Read-only per-Session ladder counts, served from the projection registry.',
-    methods: [
-      {
-        signature: 'stateOf(session: Session): LoopCounts',
-        description: 'Read one Session\'s ladder counts.',
-        parameters: [{ name: 'session', description: 'Session whose committed events are folded.' }],
-        returns: 'the five counts as of the latest committed event.',
-      },
-      {
-        signature: 'readerFor(session: Session): () => LoopCounts',
-        description: 'Bind a synchronous reader for one Session.',
-        parameters: [{ name: 'session', description: 'Session whose committed events each call folds.' }],
-        returns: 'a reader reflecting the committed events at the call.',
-      },
-    ],
-  },
-  {
     key: 'lsp',
     summary: 'The LSP capability seam (`ctx.lsp`).',
     description: 'The LSP capability seam (`ctx.lsp`). Owns provider registration/selection and normalized query execution; exposes exactly the four operations and no protocol escape hatch.',
@@ -9077,6 +9058,34 @@ export const TYPE_API: readonly TypeApiEntry[] = [
     declaration: 'export type ForgeWorktreeWaiting = \'creation\' | \'restoration\';',
   },
   {
+    name: 'FrontendFailedOutcome',
+    declaration: 'export interface FrontendFailedOutcome {\n    kind: \'failed\';\n    code: FrontendRenderErrorCode;\n    message: string;\n}',
+  },
+  {
+    name: 'FrontendRenderedOutcome',
+    declaration: 'export interface FrontendRenderedOutcome {\n    kind: \'rendered\';\n    png: string;\n    width: number;\n    height: number;\n}',
+  },
+  {
+    name: 'FrontendRenderErrorCode',
+    declaration: 'export type FrontendRenderErrorCode = \'frontend-unavailable\' | \'frontend-timeout\' | \'frontend-cancelled\' | \'program-invalid\' | \'mermaid-invalid\' | \'raster-failed\' | \'artifact-too-large\';',
+  },
+  {
+    name: 'FrontendRenderOutcome',
+    declaration: 'export type FrontendRenderOutcome = FrontendRenderedOutcome | FrontendFailedOutcome;',
+  },
+  {
+    name: 'FrontendRenderProgram',
+    declaration: 'export interface FrontendRenderProgram {\n    kind: \'mermaid\';\n    source: string;\n    theme?: FrontendRenderTheme;\n}',
+  },
+  {
+    name: 'FrontendRenderRequest',
+    declaration: 'export interface FrontendRenderRequest {\n    agent?: Agent;\n    signal?: AbortSignal;\n    requestId: string;\n    program: FrontendRenderProgram;\n    scale: number;\n    background?: string;\n}',
+  },
+  {
+    name: 'FrontendRenderTheme',
+    declaration: 'export type FrontendRenderTheme = \'default\' | \'dark\' | \'forest\' | \'neutral\';',
+  },
+  {
     name: 'FsDeleteOutcome',
     declaration: 'export interface FsDeleteOutcome {\n    before: string | null;\n}',
   },
@@ -9927,10 +9936,6 @@ export const TYPE_API: readonly TypeApiEntry[] = [
   {
     name: 'LogExporterOptions',
     declaration: 'export type LogExporterOptions = Omit<OTLPExporterNodeConfigBase, \'selfObsMeterProvider\'> & {\n    url: string;\n};',
-  },
-  {
-    name: 'LoopCounts',
-    declaration: 'export interface LoopCounts {\n    readonly turnStarts: number;\n    readonly productiveTurns: number;\n    readonly steps: number;\n    readonly toolCalls: number;\n    readonly toolResults: number;\n    readonly toolCallsInTurn: number;\n}',
   },
   {
     name: 'LspHover',

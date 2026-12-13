@@ -844,13 +844,6 @@ const SERVICE_ROLES: ServiceRole[] = [
     note: 'Domains register state-driven fold units; the eager drive keeps per-session watermark states and the Session controller serves baselines and pushes changed values.',
   },
   {
-    key: 'loopCounts',
-    pkg: 'loop-counts',
-    title: 'Loop ladder counts',
-    mode: 'service',
-    note: 'Folds turn, step, and tool-call boundaries into host-side per-Session counts that policy plugins read synchronously at loop boundaries; the unit declares no client view.',
-  },
-  {
     key: 'sessionProjectionCache',
     pkg: 'session-projection-cache',
     title: 'Persisted projection cache',
@@ -1809,8 +1802,13 @@ function renderEventRelations(pkgs: Pkg[], events: readonly EventEntry[]): strin
   // aggregate program only (host+client cannot share one program — the cordis
   // Context merges collide), so client dispatch sites are structurally
   // invisible here; their rows stay in the table for the declarations' sake.
+  // Events whose only dispatcher ships out of tree (the plugin project) stay
+  // declared here because the channel is core-owned; the semantic scan cannot
+  // see a dispatcher outside this repository.
+  const outOfTreeDispatched = new Set(['frontend-executor/request'])
   const undispatched = [...events]
     .filter(event => !event.source.startsWith('packages/client/'))
+    .filter(event => !outOfTreeDispatched.has(event.name))
     .filter(event => (relations.get(event.name)?.dispatchers.size ?? 0) === 0)
     .map(event => event.name)
     .sort()
