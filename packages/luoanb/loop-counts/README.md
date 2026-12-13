@@ -63,6 +63,15 @@ Reads are synchronous and need no I/O. Take the Session from the payload and ask
 | `tools/pre-execute`, `tools/post-execute` | `exec.agent?.session` | per-call accounting |
 
 ```ts
+import type { Context } from '@deepseek-ai/cordis'
+import type { Agent } from '@deepseek-ai/dsh-agent'
+import type {} from '@deepseek-ai/dsh-loop-counts'
+
+declare const ctx: Context
+declare const agent: Agent
+declare const payload: { agent: Agent }
+declare const budget: number
+
 const counts = ctx.loopCounts.stateOf(payload.agent.session)
 if (counts.toolCalls >= budget) agent.cancel({ kind: 'hook', reason: 'tool-call budget' }, { keepInbox: true })
 ```

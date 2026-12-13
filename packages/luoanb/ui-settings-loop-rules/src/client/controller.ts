@@ -198,7 +198,10 @@ export class LoopRulesCardController {
     this.disposed = true
   }
 
-  /** Build the face the card's slot registration injects. */
+  /**
+   * Build the face the card's slot registration injects.
+   * @returns the hooks, actions, and readers the card renders from.
+   */
   inject(): LoopRulesCardFace {
     return {
       hooks: { loopRulesCard: this.store },
