@@ -9,14 +9,14 @@ kind: "package-reference"
 
 ## 概述
 
-`app_render` 把一份 mermaid 图表变成对话里的图片。Host 校验源码，把一条 Agent 作用域内的渲染请求转给用户打开的页面，再把返回的 PNG 作为附件持久化。页面用随包锁定的 mermaid 在 `securityLevel: 'strict'` 下渲染，再用浏览器自身的图像与 canvas 管线栅格化，因此字体与排版来自用户本机。没有已连接的页面时工具立即失败，不挂起，也不在别处悄悄渲染。
+`app_render` 把一份 mermaid 图表变成对话里的图片。Host 校验源码，把一条 Agent 作用域内的渲染请求转给用户打开的页面，再把返回的 PNG 作为附件持久化，并复制到 Session 工作区的 `.dsh/figures/`，在结果里给出该相对路径，回复因此可以用普通 Markdown 图片引用它。页面用随包锁定的 mermaid 在 `securityLevel: 'strict'` 下渲染，再用浏览器自身的图像与 canvas 管线栅格化，因此字体与排版来自用户本机。没有已连接的页面时工具立即失败，不挂起，也不在别处悄悄渲染。
 
 ## 目录
 
-- [使用本包](#使用本包)
-- [实现说明](#实现说明)
-- [模型体验](#模型体验)
-- [已知限制与后续工作](#已知限制与后续工作)
+- [使用本包](#use-this-package)
+- [实现说明](#understand-the-implementation)
+- [模型体验](#model-experience)
+- [已知限制与后续工作](#known-limitations-and-deferred-work)
 
 -----
 
@@ -34,6 +34,7 @@ kind: "package-reference"
 - 产物超过 8192px 边长或部署图片上限：`artifact-too-large`。
 - 页面返回的字节不是合法 PNG：`raster-failed`。
 
+<a id="understand-the-implementation"></a>
 ## 实现说明
 
 通道是一条转发的 Cordis waterfall `frontend-executor/request`，与 `approval/request`、`user-questions/request` 并列加入转发清单。Host 经调用 Agent 的作用域派发，Gateway 只把它送到该 Agent 的 Owner 页面。请求在 Host 侧携带 Agent 与取消生命周期；转发层在传输前去掉二者并注入页面侧的对应值，因此载荷不需要自定义序列化。
@@ -42,6 +43,7 @@ kind: "package-reference"
 
 持久状态只留在 Session 日志：进入历史的只有已提交的附件引用与渲染尺寸，图片字节从不入日志。
 
+<a id="model-experience"></a>
 ## 模型体验
 
 ### `app_render`
@@ -58,6 +60,7 @@ kind: "package-reference"
 
 新增工具会在 profile 组成变化时改变一次缓存前缀；之后的调用原样复用缓存前缀。
 
+<a id="known-limitations-and-deferred-work"></a>
 ## 已知限制与后续工作
 
 - **没有页面就没有渲染** —— headless 部署无法应答请求；工具缺席时调用方需要页面侧的替代方案。
