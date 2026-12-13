@@ -206,6 +206,10 @@ jobs:
         run: pnpm exec tsx apps/desktop/scripts/package-target.ts win-x64 --unsigned --check
 
       - name: Package the unsigned Windows installer
+        env:
+          # C++/WinRT still includes <experimental/coroutine>; the windows-2025 image
+          # ships MSVC 14.52, which promotes that deprecated header to error STL1011.
+          CL: /D_SILENCE_EXPERIMENTAL_COROUTINE_DEPRECATION_WARNINGS
         run: pnpm run package:desktop:win:x64:unsigned
 
       - name: Upload the Windows installer
