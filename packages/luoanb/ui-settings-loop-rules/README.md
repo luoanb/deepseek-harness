@@ -9,7 +9,7 @@ English | [中文](README.zh.md)
 
 ## Summary
 
-This package adds the Step prompt injection page to the Web client's Plugins view for the `loop-rules` namespace. The page lists the configured rules with a per-rule trial verdict, edits one rule's conditions and prompt, previews the text those rules would inject at a chosen trial snapshot, and moves selected rules between deployments through a versioned copy/paste document. Starter templates fill an empty table; saving validates the whole table and writes it back through Settings, so rules take effect on the next model call. The page appears only while the Host serves the namespace, so a deployment without the rule plugin shows nothing.
+This package adds the Step prompt injection page to the Web client's Plugins view for the `loop-rules` namespace. The page lists the configured rules with a per-rule trial verdict, edits one rule's conditions and prompt, previews the text those rules would inject at a chosen trial snapshot, and moves selected rules between deployments through a versioned copy/paste document. Starter templates fill an empty table; saving validates the whole table and writes it back through Settings, so rules take effect on the next model call. The page appears only while the Host serves the namespace.
 
 ## Table of Contents
 

@@ -7,7 +7,7 @@ description: 循环规则条件不再接受 toolResults，toolCalls 改为按当
 
 [English](guide.md) | 中文
 
-## 变化
+## 变更
 
 `@deepseek-ai/dsh-loop-rules` 的规则条件只读取三个值：`turn`、`step`、`toolCalls`。`toolResults` 不再是条件字段；`toolCalls` 表示当前轮内已记录的 `tool/call` 事件数（`ctx.loopCounts.stateOf(session).toolCallsInTurn`），每次 `turn/start` 从 0 重新开始，而不是整段会话累计。
 
