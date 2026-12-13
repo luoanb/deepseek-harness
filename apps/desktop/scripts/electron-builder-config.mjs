@@ -272,7 +272,9 @@ export function createElectronBuilderConfig(
       // A scalable icon installs under hicolor/scalable/apps; one PNG keeps its own non-standard size directory.
       icon: fileURLToPath(new URL('../resources/icon.svg', import.meta.url)),
       category: 'Development',
-      target: ['AppImage'],
+      // Electron uses desktopName as the Wayland app id; it must name the installed desktop entry.
+      syncDesktopName: true,
+      target: ['AppImage', 'deb'],
     },
     nsis: {
       uninstallDisplayName: '${productName}',
