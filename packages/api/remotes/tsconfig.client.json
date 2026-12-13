@@ -26,6 +26,9 @@
       "path": "../../client/file-upload/tsconfig.client.json"
     },
     {
+      "path": "../../client/frontend-executor/tsconfig.host.json"
+    },
+    {
       "path": "../../credentials/credentials"
     },
     {

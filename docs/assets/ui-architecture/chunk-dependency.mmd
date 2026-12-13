@@ -1,0 +1,28 @@
+%% mermaid 客户端 chunk 依赖关系（对应 chunk-dependency.png）
+%% 绿色 = 模块表内（被 script 或 require.async 点名）；红色 = 表外（只被同步 require 到达）
+flowchart TB
+    ENTRY["client.js<br/>入口"]
+    subgraph LOADED["已进入模块表"]
+        D1["client.flowDiagram.js"]
+        D2["client.sequenceDiagram.js"]
+    end
+    subgraph MISSING["表里没有：无人 require.async 点名"]
+        M1["client.mermaid.core.js<br/>共享"]
+        M2["client.src.js<br/>共享核心"]
+        M3["client.chunk-7F2A.js<br/>共享工具"]
+    end
+    ENTRY -->|"require.async"| D1
+    ENTRY -->|"require.async"| D2
+    D1 -->|"同步 require"| M1
+    D1 -->|"同步 require"| M2
+    D2 -->|"同步 require"| M1
+    D2 -->|"同步 require"| M2
+    M1 -->|"同步 require"| M3
+    M2 -->|"同步 require"| M3
+
+    style ENTRY fill:#D1E7DD,stroke:#146C43,color:#000
+    style D1 fill:#D1E7DD,stroke:#146C43,color:#000
+    style D2 fill:#D1E7DD,stroke:#146C43,color:#000
+    style M1 fill:#F8D7DA,stroke:#B02A37,color:#000
+    style M2 fill:#F8D7DA,stroke:#B02A37,color:#000
+    style M3 fill:#F8D7DA,stroke:#B02A37,color:#000

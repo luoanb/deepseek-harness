@@ -43,6 +43,7 @@ export function fitZoom(stage: ImageSize, intrinsic: ImageSize): number {
 }
 
 /**
+ * Compute the largest scale the lightbox allows for one fitted image.
  * @param fit - scale that fits the image to the stage.
  * @returns the largest scale the lightbox allows, generous enough to inspect a fitted-down large image.
  */

@@ -59,6 +59,9 @@ const PKG_REF = /\bpackages\/[A-Za-z0-9._/-]+/g
 
 function isDriftedPackageReference(repoRoot: string, packageNames: ReadonlySet<string>, ref: string): boolean {
   if (existsSync(resolve(repoRoot, ref))) return false
+  // A new-paradigm contract names its source file with a `.md` suffix beside it;
+  // the governed source exists without the suffix.
+  if (ref.endsWith('.md') && existsSync(resolve(repoRoot, ref.slice(0, -3)))) return false
   // Ignore unbuilt `lib/` paths only under an existing depth-two package root:
   // CI runs this gate before build, while stale group-less paths must still fail.
   const parts = ref.split('/')
