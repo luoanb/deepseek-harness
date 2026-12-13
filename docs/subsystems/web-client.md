@@ -177,10 +177,10 @@ Ask the Agent's owning page to render one program. Dispatch is Scope-filtered: o
  * @returns the page outcome, or `undefined` when no page handled it.
  * @mode waterfall
  */
-'frontend-executor/request'( this: Scoped<Agent>, request: RenderRequest, next: () => Promise<RenderOutcome | undefined>, ): Promise<RenderOutcome | undefined>
+'frontend-executor/request'( this: Scoped<Agent>, request: FrontendRenderRequest, next: () => Promise<FrontendRenderOutcome | undefined>, ): Promise<FrontendRenderOutcome | undefined>
 ```
 
 Types: [Agent](core.md) · [Scoped](scope.md)
 
-Source: [`packages/client/frontend-executor/src/types.ts`](../../packages/client/frontend-executor/src/types.ts)
+Source: [`packages/api/remotes/src/frontend-executor-event.ts`](../../packages/api/remotes/src/frontend-executor-event.ts)
 <!-- END GENERATED cordis-surface -->

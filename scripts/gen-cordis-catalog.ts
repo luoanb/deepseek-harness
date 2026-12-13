@@ -1248,6 +1248,8 @@ export const FOUNDATION_TYPE_NAMES: ReadonlySet<string> = new Set([
 
 /** Project types deliberately documented outside the subsystems catalog. */
 export const TYPE_LINK_EXEMPTIONS: Readonly<Record<string, string>> = {
+  FrontendRenderRequest: 'the forwarded render channel is answered by the out-of-tree frontend-executor plugin; the protocol lives in packages/api/remotes/src/frontend-executor-event.ts',
+  FrontendRenderOutcome: 'the forwarded render channel is answered by the out-of-tree frontend-executor plugin; the protocol lives in packages/api/remotes/src/frontend-executor-event.ts',
   RemoteConfigSnapshot: 'packages/boot/remote-config/README.md',
   AnyConnectorAccountView: 'generic connector account view is owned by packages/client/ui-connector-account/README.md',
   ConnectorAccountRegistration: 'Plugins page account registration is owned by packages/client/ui-connector-account/README.md',
